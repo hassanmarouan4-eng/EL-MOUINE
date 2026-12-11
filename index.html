@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b5d3b">
+<title>المعين في التدبير الإداري</title>
+<meta name="claude:search" content="تطبيق إداري شامل لتدبير المؤسسات التعليمية: جداول الحصص، الغياب والانضباط، تنبيهات الأساتذة للإدارة، رسائل واتساب لأولياء الأمور، الوثائق والامتحانات. يعمل على الهاتف والحاسوب بواجهة عربية خضراء.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g:#0b5d3b;--g2:#13804f;--g3:#e6f4ec;--gold:#f2b705;--red:#d93838;--blue:#1d6fd6;--org:#ee8a1a;--bg:#f3f6f4;--card:#fff;--ink:#14231b;--mut:#5d6f66;--line:#dfe8e2;--sh:0 2px 10px rgba(10,60,35,.08)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 Cairo,Tahoma,"Segoe UI",sans-serif;overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--g2)}a.btn{text-decoration:none}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* layout */
+#app{display:flex;min-height:100vh}
+#side{width:250px;background:var(--g);color:#fff;position:fixed;inset-block:0;inset-inline-start:0;overflow-y:auto;z-index:40;transition:transform .2s}
+#side .brand{padding:18px 16px;display:flex;gap:10px;align-items:center;border-bottom:1px solid rgba(255,255,255,.12)}
+.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--gold),#ffd95a);display:grid;place-items:center;color:var(--g);font-weight:800;font-size:22px;flex:none}
+.brand b{display:block;font-size:16px;line-height:1.3}.brand small{opacity:.8;font-size:12px}
+#nav{padding:8px}
+#nav .grp{font-size:12px;opacity:.65;padding:12px 10px 4px}
+#nav a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;color:#fff;text-decoration:none;font-weight:600;font-size:14px}
+#nav a:hover{background:rgba(255,255,255,.08)}#nav a.on{background:#fff;color:var(--g)}
+#nav a .bd{margin-inline-start:auto;background:var(--red);color:#fff;border-radius:20px;font-size:11px;padding:0 7px}
+#main{flex:1;margin-inline-start:250px;min-height:100vh;display:flex;flex-direction:column}
+#top{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:10px 18px}
+#top h1{font-size:19px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#menuBtn{display:none}
+#gsearch{width:260px;max-width:40vw}
+#view{padding:18px;flex:1;max-width:1300px;width:100%}
+#bottom{display:none}
+#shade{display:none}
+@media(max-width:900px){
+ #side{transform:translateX(100%)}body.nav #side{transform:none}
+ body.nav #shade{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:35}
+ #main{margin:0}#menuBtn{display:grid}#gsearch{display:none}
+ #view{padding:12px 12px 90px}
+ #bottom{display:flex;position:fixed;bottom:0;inset-inline:0;background:#fff;border-top:1px solid var(--line);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+ #bottom a{flex:1;text-align:center;padding:7px 2px;font-size:11.5px;color:var(--mut);text-decoration:none;font-weight:700;position:relative}
+ #bottom a i{display:block;font-style:normal;font-size:20px;line-height:1.2}#bottom a.on{color:var(--g)}
+ #bottom a .bd{position:absolute;top:2px;inset-inline-start:50%;background:var(--red);color:#fff;border-radius:20px;font-size:10px;padding:0 6px}
+}
+/* ui */
+.ic{width:20px;text-align:center;flex:none}
+.btn{border:0;border-radius:10px;padding:9px 14px;font-weight:700;background:var(--g);color:#fff;display:inline-flex;align-items:center;gap:6px;min-height:40px;white-space:nowrap}
+.btn:hover{filter:brightness(1.08)}.btn.s{background:var(--g3);color:var(--g)}.btn.w{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.r{background:var(--red)}.btn.o{background:var(--org)}.btn.b{background:var(--blue)}.btn.wa{background:#1fa855}.btn.sm{padding:5px 10px;min-height:32px;font-size:13px;border-radius:8px}
+.btn:disabled{opacity:.5;cursor:default}
+.iconbtn{border:1px solid var(--line);background:#fff;border-radius:10px;width:40px;height:40px;place-items:center;font-size:18px}
+input,select,textarea{border:1px solid #cdd9d2;border-radius:10px;padding:8px 10px;background:#fff;min-height:40px;width:100%;font-size:15px}
+textarea{min-height:80px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--g2);outline-offset:1px}
+label.f{display:block;font-weight:700;font-size:13px;color:var(--mut);margin-bottom:10px}label.f>*{margin-top:4px}
+.card{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:16px;margin-bottom:16px;border:1px solid var(--line)}
+.card h3{margin:0 0 12px;font-size:16px;display:flex;align-items:center;gap:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row.sb{justify-content:space-between}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
+.g2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.fg{display:grid;gap:0 12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.kpi{border-radius:16px;padding:16px;color:#fff;display:flex;flex-direction:column;gap:2px;box-shadow:var(--sh)}
+.kpi b{font-size:30px;line-height:1.1}.kpi span{opacity:.92;font-weight:600;font-size:13px}
+.k1{background:linear-gradient(135deg,#1d6fd6,#3f8cf0)}.k2{background:linear-gradient(135deg,#0b5d3b,#1a9a5f)}.k3{background:linear-gradient(135deg,#ee8a1a,#f6a94b)}.k4{background:linear-gradient(135deg,#d93838,#ef6262)}.k5{background:linear-gradient(135deg,#7a4bd6,#9a73ea)}.k6{background:linear-gradient(135deg,#0e8a8a,#24b3b3)}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{background:var(--g3);color:var(--g);text-align:start;padding:9px 8px;font-weight:800;white-space:nowrap}
+.tbl td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr.clk{cursor:pointer}.tbl tr.clk:hover td{background:#f6faf7}
+.scroll{overflow-x:auto}
+.tag{display:inline-block;border-radius:20px;padding:1px 10px;font-size:12px;font-weight:700;background:var(--g3);color:var(--g)}
+.tag.r{background:#fde5e5;color:var(--red)}.tag.o{background:#fdeedb;color:#b2620b}.tag.b{background:#e2edfb;color:var(--blue)}.tag.gr{background:#eceff1;color:#555}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 14px;font-weight:700;white-space:nowrap;min-height:38px}
+.tabs button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+.mut{color:var(--mut);font-size:13px}
+.bar{height:10px;border-radius:10px;background:var(--g3);overflow:hidden}.bar i{display:block;height:100%;background:var(--g2);border-radius:10px}
+.hb{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:13px;margin:5px 0}
+.hb .bar{height:14px}
+/* modal */
+#modal{position:fixed;inset:0;background:rgba(10,30,20,.45);display:none;z-index:60;align-items:flex-start;justify-content:center;padding:4vh 10px;overflow-y:auto}
+#modal.on{display:flex}
+#modal .box{background:#fff;border-radius:18px;width:100%;max-width:640px;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+#modal .box.wide{max-width:1000px}
+#modal h2{margin:0 0 14px;font-size:18px}
+#toast{position:fixed;bottom:80px;inset-inline-start:50%;transform:translateX(50%);background:#14231b;color:#fff;padding:10px 18px;border-radius:12px;z-index:80;display:none;font-weight:600;max-width:90vw}
+/* timetable */
+.ttg{border-collapse:collapse;width:100%;font-size:12.5px;table-layout:fixed}
+.ttg th{background:var(--g);color:#fff;padding:6px 2px;font-weight:700;border:1px solid #fff}
+.ttg td{border:1px solid var(--line);height:46px;padding:2px;text-align:center;vertical-align:middle;background:#fff}
+.ttg td.x{background:repeating-linear-gradient(45deg,#f1f1f1,#f1f1f1 5px,#e7e7e7 5px,#e7e7e7 10px)}
+.ttg td.ls{border-radius:0;font-weight:700;cursor:pointer;line-height:1.25}
+.ttg td.sel{outline:3px solid var(--gold);outline-offset:-3px}
+.ttg td.lock::after{content:"🔒";font-size:10px}
+.ttg th.day{width:74px}
+.ttc{cursor:pointer}
+.ttc.off{background:#fde5e5!important;color:var(--red)}
+.chk{display:flex;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;user-select:none}
+.chk input{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--red)}
+.chk.on{background:#fde5e5;border-color:#f3b3b3}
+.stu{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:6px}
+.alert{display:flex;gap:12px;padding:12px;border-radius:14px;background:#fff;border:1px solid var(--line);margin-bottom:8px;align-items:flex-start}
+.alert.new{border-color:var(--org);background:#fffaf2}
+.alert .ai{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex:none}
+.login{min-height:100vh;display:grid;place-items:center;padding:16px;background:linear-gradient(160deg,#0b5d3b,#13804f 55%,#e6f4ec 55%)}
+.login .box{background:#fff;border-radius:22px;padding:26px;width:100%;max-width:440px;box-shadow:0 20px 50px rgba(0,0,0,.2)}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.roles button{border:2px solid var(--line);background:#fff;border-radius:16px;padding:16px 8px;font-weight:800;font-size:15px}
+.roles button.on{border-color:var(--g);background:var(--g3);color:var(--g)}
+.roles i{display:block;font-size:32px;font-style:normal}
+.sess{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:6px;background:#fff}
+.sess.now{border-color:var(--g2);background:var(--g3)}
+.sess b.t{background:var(--g);color:#fff;border-radius:8px;padding:2px 8px;font-size:12px;white-space:nowrap}
+.prog{height:14px;background:var(--g3);border-radius:10px;overflow:hidden}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--g2),var(--gold));width:0;transition:width .3s}
+@media(max-width:600px){.tbl{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut);font-size:12px;font-weight:700}.stack td:empty{display:none}.kpi b{font-size:24px}}
+</style>
+</head>
+<body>
+<div id="root"><div class="login"><div class="box"><div class="row"><div class="logo">م</div><div><b style="font-size:18px">المعين في التدبير الإداري</b><div class="mut">جارٍ التحميل…</div></div></div></div></div></div>
+<div id="modal"><div class="box" id="mbox"></div></div>
+<div id="toast"></div>
+<script>
+/* ===== مولد جداول الحصص — محرك القيود ===== */
+function TTSolver(cfg){
+  const D=cfg.days.length, P=cfg.periods.length, H=cfg.periods.map(x=>x.h);
+  const C=cfg.classes.length, T=cfg.teachers.length, R=cfg.rooms.length;
+  const ci={},ti={},ri={};
+  cfg.classes.forEach((c,i)=>ci[c.id]=i);cfg.teachers.forEach((t,i)=>ti[t.id]=i);cfg.rooms.forEach((r,i)=>ri[r.id]=i);
+  const subj=cfg.subjects||{}, opt=Object.assign({classMaxDay:7,teacherMaxDay:6,sameDay:40},cfg.opts||{});
+  const open=cfg.open; // open[d][p]
+  const cOff=cfg.classes.map(c=>new Set(c.off||[])), tOff=cfg.teachers.map(t=>new Set(t.off||[]));
+  const tMax=cfg.teachers.map(t=>t.maxDay||opt.teacherMaxDay), tOne=cfg.teachers.map(t=>!!t.oneHalf);
+  const cRoom=cfg.classes.map(c=>c.room&&ri[c.room]!=null?ri[c.room]:-1);
+  const roomsByType={};cfg.rooms.forEach((r,i)=>{(roomsByType[r.type||'']=roomsByType[r.type||'']||[]).push(i)});
+  const L=[];
+  cfg.lessons.forEach(l=>{const c=ci[l.cls],t=l.tch?ti[l.tch]:-1;if(c==null)return;const s=subj[l.sub]||{};
+    L.push({id:l.id,c,t:t==null?-1:t,sub:l.sub,dur:Math.max(1,l.dur|0),rt:s.rt||'',half:s.half||'any',fixed:l.fixed||null})});
+  const N=L.length;
+  const cB=new Int32Array(C*D*P),tB=new Int32Array(Math.max(1,T)*D*P),rB=new Int32Array(Math.max(1,R)*D*P);
+  const Ld=new Int16Array(N).fill(-1),Lp=new Int16Array(N),Lr=new Int16Array(N).fill(-1);
+  const X=(a,d,p)=>(a*D+d)*P+p;
+  let rnd=cfg.seed||12345;const rand=()=>{rnd^=rnd<<13;rnd^=rnd>>>17;rnd^=rnd<<5;return((rnd>>>0)%100000)/100000};
+  function segOK(i,d,p){const l=L[i];for(let k=0;k<l.dur;k++){const q=p+k;if(q>=P||H[q]!==H[p]||!open[d][q])return false;
+      const key=d+'-'+q;if(cOff[l.c].has(key))return false;if(l.t>=0&&tOff[l.t].has(key))return false}return true}
+  function roomsFor(i){const l=L[i];if(!l.rt&&cRoom[l.c]>=0)return null; const a=roomsByType[l.rt];return a&&a.length?a:null}
+  function roomFree(r,d,p,dur){for(let k=0;k<dur;k++)if(rB[X(r,d,p+k)])return false;return true}
+  function dayCount(arr,a,d){let n=0;for(let p=0;p<P;p++)if(arr[X(a,d,p)])n++;return n}
+  function free(i,d,p){const l=L[i];if(!segOK(i,d,p))return -2;
+    for(let k=0;k<l.dur;k++){if(cB[X(l.c,d,p+k)])return -2;if(l.t>=0&&tB[X(l.t,d,p+k)])return -2}
+    if(dayCount(cB,l.c,d)+l.dur>opt.classMaxDay)return -2;
+    if(l.t>=0&&dayCount(tB,l.t,d)+l.dur>tMax[l.t])return -2;
+    const rs=roomsFor(i);if(!rs)return -1;for(const r of rs)if(roomFree(r,d,p,l.dur))return r;return -2}
+  function put(i,d,p,r){const l=L[i];Ld[i]=d;Lp[i]=p;Lr[i]=r;for(let k=0;k<l.dur;k++){cB[X(l.c,d,p+k)]=i+1;if(l.t>=0)tB[X(l.t,d,p+k)]=i+1;if(r>=0)rB[X(r,d,p+k)]=i+1}}
+  function take(i){const l=L[i],d=Ld[i],p=Lp[i],r=Lr[i];if(d<0)return;for(let k=0;k<l.dur;k++){cB[X(l.c,d,p+k)]=0;if(l.t>=0)tB[X(l.t,d,p+k)]=0;if(r>=0)rB[X(r,d,p+k)]=0}Ld[i]=-1;Lr[i]=-1}
+  function holes(arr,a,d,h){let f=-1,last=-1,n=0;for(let p=0;p<P;p++){if(H[p]!==h)continue;if(arr[X(a,d,p)]){if(f<0)f=p;last=p}}
+    if(f<0)return[0,0];for(let p=f;p<=last;p++)if(!arr[X(a,d,p)])n++;return[n,1]}
+  function hasHalf(arr,a,d,h){for(let p=0;p<P;p++)if(H[p]===h&&arr[X(a,d,p)])return true;return false}
+  function sameSub(i,d){const l=L[i];let n=0,seen=new Set();for(let p=0;p<P;p++){const v=cB[X(l.c,d,p)];if(v&&v-1!==i&&L[v-1].sub===l.sub&&!seen.has(v)){seen.add(v);n++}}return n}
+  // كلفة وضع حصة (تقريبية تزايدية)
+  function cost(i,d,p){const l=L[i],h=H[p];let c=0;
+    c+=sameSub(i,d)*opt.sameDay; if(l.half!=='any'&&l.half!==h)c+=12;
+    const b=holes(cB,l.c,d,h)[0]; put(i,d,p,-1); const a=holes(cB,l.c,d,h)[0];
+    let tb=0,ta=0; if(l.t>=0){ta=holes(tB,l.t,d,h)[0]} take(i); if(l.t>=0)tb=holes(tB,l.t,d,h)[0];
+    c+=(a-b)*7+(ta-tb)*3;
+    if(l.t>=0){if(!hasHalf(tB,l.t,d,h))c+=5; if(tOne[l.t]&&hasHalf(tB,l.t,d,h==='m'?'a':'m'))c+=15}
+    c+=dayCount(cB,l.c,d)*1.5; return c+rand()*2}
+  function penalty(){let s=0;
+    for(let c=0;c<C;c++)for(let d=0;d<D;d++){s+=(holes(cB,c,d,'m')[0]+holes(cB,c,d,'a')[0])*7;
+      const m={};for(let p=0;p<P;p++){const v=cB[X(c,d,p)];if(v){const k=L[v-1].sub;m[k]=m[k]||new Set();m[k].add(v)}}
+      for(const k in m)if(m[k].size>1)s+=(m[k].size-1)*opt.sameDay}
+    for(let t=0;t<T;t++)for(let d=0;d<D;d++){const hm=holes(tB,t,d,'m'),ha=holes(tB,t,d,'a');s+=(hm[0]+ha[0])*3+(hm[1]+ha[1])*5;if(tOne[t]&&hm[1]&&ha[1])s+=15}
+    for(let i=0;i<N;i++)if(Ld[i]>=0&&L[i].half!=='any'&&L[i].half!==H[Lp[i]])s+=12;
+    return s}
+  function clearAll(){cB.fill(0);tB.fill(0);rB.fill(0);Ld.fill(-1);Lr.fill(-1)}
+  function placeFixed(){const bad=[];for(let i=0;i<N;i++){const f=L[i].fixed;if(!f)continue;const r=free(i,f.d,f.p);
+      if(r===-2){bad.push(i);continue}let rr=r;if(f.r!=null&&ri[f.r]!=null)rr=ri[f.r];put(i,f.d,f.p,rr)}return bad}
+  const load=new Float32Array(Math.max(1,T));L.forEach(l=>{if(l.t>=0)load[l.t]+=l.dur});
+  const avail=cfg.teachers.map((t,k)=>{let n=0;for(let d=0;d<D;d++)for(let p=0;p<P;p++)if(open[d][p]&&!tOff[k].has(d+'-'+p))n++;return Math.max(1,n)});
+  function attempt(){clearAll();placeFixed();
+    const q=[];for(let i=0;i<N;i++)if(Ld[i]<0&&!L[i].fixed)q.push(i);
+    const diff=i=>{const l=L[i];return l.dur*4+(l.t>=0?load[l.t]/avail[l.t]*12:0)+(l.rt?4:0)+rand()*3};
+    const dv=new Float32Array(N);q.forEach(i=>dv[i]=diff(i));q.sort((a,b)=>dv[b]-dv[a]);
+    const ej=new Int16Array(N);let it=0,cap=N*40;const failed=[];
+    while(q.length&&it++<cap){const i=q.shift();let best=null,bc=1e9;
+      for(let d=0;d<D;d++)for(let p=0;p<P;p++){const r=free(i,d,p);if(r===-2)continue;const c=cost(i,d,p);if(c<bc){bc=c;best=[d,p,r]}}
+      if(best){put(i,best[0],best[1],best[2]);continue}
+      if(ej[i]>30){failed.push(i);continue}
+      // إزاحة: أخرج الحصص المتعارضة
+      let bs=1e9,bp=null;const l=L[i];
+      for(let d=0;d<D;d++)for(let p=0;p<P;p++){if(!segOK(i,d,p))continue;const cf=new Set();let ok=true;
+        for(let k=0;k<l.dur&&ok;k++){const a=cB[X(l.c,d,p+k)],b=l.t>=0?tB[X(l.t,d,p+k)]:0;
+          for(const v of[a,b])if(v){if(L[v-1].fixed){ok=false;break}cf.add(v-1)}}
+        if(!ok)continue;let rs=roomsFor(i),room=-1;
+        if(rs){let bestR=null,bn=1e9;for(const r of rs){const s=new Set();let ok2=true;for(let k=0;k<l.dur;k++){const v=rB[X(r,d,p+k)];if(v&&!cf.has(v-1)){if(L[v-1].fixed)ok2=false;s.add(v-1)}}
+            if(ok2&&s.size<bn){bn=s.size;bestR=[r,s]}}
+          if(!bestR)continue;room=bestR[0];bestR[1].forEach(x=>cf.add(x))}
+        let sc=0;cf.forEach(x=>sc+=L[x].dur*100+ej[x]*30);sc+=rand()*50;
+        if(sc<bs){bs=sc;bp=[d,p,room,cf]}}
+      if(!bp){failed.push(i);continue}
+      bp[3].forEach(x=>{take(x);ej[x]++;q.unshift(x)});
+      if(free(i,bp[0],bp[1])===-2){ // حد اليومي
+        ej[i]++;q.push(i);continue}
+      put(i,bp[0],bp[1],bp[2]===-1?free(i,bp[0],bp[1]):bp[2]);}
+    q.forEach(i=>failed.push(i));
+    const un=[];for(let i=0;i<N;i++)if(Ld[i]<0)un.push(i);return un}
+  function snapshot(){return{d:Int16Array.from(Ld),p:Int16Array.from(Lp),r:Int16Array.from(Lr)}}
+  function restore(s){clearAll();for(let i=0;i<N;i++)if(s.d[i]>=0)put(i,s.d[i],s.p[i],s.r[i])}
+  function improve(){ // تحسين محلي
+    const i=(rand()*N)|0;if(L[i].fixed||Ld[i]<0)return false;const before=penalty();const od=Ld[i],op=Lp[i],or=Lr[i];take(i);
+    const d=(rand()*D)|0,p=(rand()*P)|0;const r=free(i,d,p);
+    if(r===-2){put(i,od,op,or);
+      // محاولة تبادل مع حصة من نفس القسم بنفس المدة
+      const v=cB[X(L[i].c,d,p)];if(!v)return false;const j=v-1;if(j===i||L[j].fixed||L[j].dur!==L[i].dur||Lp[j]!==p)return false;
+      const jd=Ld[j],jp=Lp[j],jr=Lr[j];take(i);take(j);const r1=free(i,jd,jp);if(r1!==-2){put(i,jd,jp,r1);const r2=free(j,od,op);
+        if(r2!==-2){put(j,od,op,r2);if(penalty()<=before)return true;take(j)}take(i)}put(i,od,op,or);put(j,jd,jp,jr);return false}
+    put(i,d,p,r);if(penalty()<=before)return true;take(i);put(i,od,op,or);return false}
+  let best=null,bestU=1e9,bestPen=1e9,tries=0;
+  function* run(){const t0=Date.now(),lim=opt.timeLimit||20000;
+    while(Date.now()-t0<lim*0.6||tries<2){tries++;rnd=(cfg.seed||7)+tries*7919;const un=attempt();const pen=penalty();
+      if(un.length<bestU||(un.length===bestU&&pen<bestPen)){bestU=un.length;bestPen=pen;best=snapshot()}
+      yield{phase:'بناء',tries,unplaced:bestU,penalty:bestPen,frac:Math.min(.6,(Date.now()-t0)/lim)};
+      if(bestU===0&&tries>=4&&Date.now()-t0>lim*0.25)break; if(tries>400)break}
+    restore(best);let n=0;
+    while(Date.now()-t0<lim){for(let k=0;k<60;k++)improve();n++;
+      // محاولة وضع الحصص المتبقية
+      if(n%20===0)for(let i=0;i<N;i++)if(Ld[i]<0){for(let d=0;d<D&&Ld[i]<0;d++)for(let p=0;p<P;p++){const r=free(i,d,p);if(r!==-2){put(i,d,p,r);break}}}
+      if(n%5===0)yield{phase:'تحسين',tries,unplaced:countUn(),penalty:penalty(),frac:Math.min(1,(Date.now()-t0)/lim)}}
+    return result()}
+  function countUn(){let u=0;for(let i=0;i<N;i++)if(Ld[i]<0)u++;return u}
+  function result(){const place={},un=[];for(let i=0;i<N;i++){if(Ld[i]<0)un.push(L[i].id);else place[L[i].id]={d:Ld[i],p:Lp[i],r:Lr[i]>=0?cfg.rooms[Lr[i]].id:null}}
+    return{place,unplaced:un,penalty:penalty()}}
+  return{run}
+}
+function runSolverSync(cfg){const g=TTSolver(cfg).run();let r;while(!(r=g.next()).done){}return r.value}
+if(typeof module!=='undefined')module.exports={TTSolver,runSolverSync};
+/* ===== النواة ===== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const nowTime=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+const fmtD=s=>{if(!s)return'';const[a,b,c]=String(s).split('-');return c?c+'/'+b+'/'+a:s};
+const DAYS=['الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const dayIdx=dateStr=>{const[y,m,d]=dateStr.split('-').map(Number);const w=new Date(y,m-1,d).getDay();return w===0?-1:w-1};
+const RT={'':'قاعة عادية',lab:'مختبر',info:'قاعة الإعلاميات',eps:'ملعب / قاعة رياضة',art:'قاعة الفنون',tech:'قاعة التكنولوجيا'};
+const MINISTRY='وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل';
+
+function blank(){return{v:1,settings:{school:'',cycle:'الثانوي الإعدادي',academy:'',province:'',director:'',year:yearStr(),adminPhone:'',adminPin:'1234',logo:'',absThreshold:10,sync:{url:'',key:'',on:false,primary:true}},
+ classes:[],students:[],staff:[],subjects:[],rooms:[],curriculum:{},assign:{},
+ tt:{periods:[['08:00','09:00','m'],['09:00','10:00','m'],['10:00','11:00','m'],['11:00','12:00','m'],['14:00','15:00','a'],['15:00','16:00','a'],['16:00','17:00','a'],['17:00','18:00','a']],
+   open:DAYS.map((d,i)=>[1,1,1,1,1,1,1,1].map((x,p)=>i===5&&p>3?0:1)),opts:{classMaxDay:7,teacherMaxDay:6,sameDay:40,timeLimit:25},place:{},locked:{},tcons:{},ccons:{},genAt:''},
+ absences:[],exclusions:[],staffAbs:[],alerts:[],sanctions:[],psych:[],visits:[],convoc:[],books:[],loans:[],agenda:[],clubs:[],meetings:[],inventory:[],textbook:[],grades:[],cards:[],seat:null,surv:null,done:{}}}
+function yearStr(){const d=new Date(),y=d.getFullYear();return d.getMonth()>=7?y+'/'+(y+1):(y-1)+'/'+y}
+
+let S=blank(), SES=null; // SES={role:'admin'|'teacher',tid}
+/* --- التخزين: IndexedDB مع بديل --- */
+const DB={db:null,
+ open(){return new Promise(res=>{try{const r=indexedDB.open('muin',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>res()}catch(e){res()}})},
+ get(k){return new Promise(res=>{if(!this.db){try{res(JSON.parse(localStorage.getItem('muin-'+k)))}catch(e){res(null)}return}
+   const t=this.db.transaction('kv').objectStore('kv').get(k);t.onsuccess=()=>res(t.result??null);t.onerror=()=>res(null)})},
+ set(k,v){return new Promise(res=>{if(!this.db){try{localStorage.setItem('muin-'+k,JSON.stringify(v))}catch(e){}res();return}
+   const t=this.db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>res()})}};
+let saveT=null;
+function save(silent){clearTimeout(saveT);saveT=setTimeout(()=>{DB.set('state',S);Sync.queuePush()},250);updBadges()}
+function migrate(o){const b=blank();for(const k in b)if(o[k]===undefined)o[k]=b[k];for(const k in b.settings)if(o.settings[k]===undefined)o.settings[k]=b.settings[k];
+ for(const k in b.tt)if(o.tt[k]===undefined)o.tt[k]=b.tt[k];return o}
+
+/* --- أدوات --- */
+function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',ms)}
+function modal(html,wide){$('#mbox').className='box'+(wide?' wide':'');$('#mbox').innerHTML=html;$('#modal').classList.add('on');const f=$('#mbox input,#mbox select,#mbox textarea');if(f&&innerWidth>700)f.focus()}
+function closeModal(){$('#modal').classList.remove('on');$('#mbox').innerHTML=''}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+function ask(msg,yes,label='تأكيد',cls='r'){modal(`<h2>${esc(msg)}</h2><div class="row"><button class="btn ${cls}" id="yesB">${label}</button><button class="btn w" onclick="closeModal()">إلغاء</button></div>`);$('#yesB').onclick=()=>{closeModal();yes()}}
+const cls=id=>S.classes.find(c=>c.id===id), stu=id=>S.students.find(s=>s.id===id), stf=id=>S.staff.find(s=>s.id===id), sub=id=>S.subjects.find(s=>s.id===id);
+const sName=s=>s?((s.lname||'')+' '+(s.fname||'')).trim():'—';
+const cName=id=>cls(id)?.name||'—';
+const teachers=()=>S.staff.filter(s=>s.role==='أستاذ(ة)');
+const byClass=cid=>S.students.filter(s=>s.cls===cid).sort((a,b)=>(+a.num||999)-(+b.num||999)||sName(a).localeCompare(sName(b),'ar'));
+const levels=()=>[...new Set(S.classes.map(c=>c.level).filter(Boolean))];
+const sortedClasses=()=>[...S.classes].sort((a,b)=>a.name.localeCompare(b.name,'ar',{numeric:true}));
+function phoneNorm(p){p=String(p||'').replace(/[^\d+]/g,'');if(p.startsWith('+'))p=p.slice(1);if(p.startsWith('00'))p=p.slice(2);if(/^0[5-7]\d{8}$/.test(p))p='212'+p.slice(1);return p}
+function waUrl(phone,text){return'https://wa.me/'+phoneNorm(phone)+'?text='+encodeURIComponent(text)}
+function openWA(phone,text){if(!phoneNorm(phone)){toast('لا يوجد رقم هاتف مسجل');return}window.open(waUrl(phone,text),'_blank')}
+function sig(){return S.settings.school?'\n— إدارة '+S.settings.school:''}
+function download(name,content,type='application/json'){const b=new Blob([content],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`)){res();return}const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+const XLSX_SRC='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',QR_SRC='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+async function xlsx(){if(window.XLSX)return XLSX;try{await loadScript(XLSX_SRC);return XLSX}catch(e){toast('تعذر تحميل مكتبة Excel — تحقق من الاتصال بالإنترنت');throw e}}
+async function exportXLSX(name,sheets){try{const X=await xlsx();const wb=X.utils.book_new();for(const[n,rows]of Object.entries(sheets)){const ws=X.utils.aoa_to_sheet(rows);ws['!views']=[{RTL:true}];X.utils.book_append_sheet(wb,ws,n.slice(0,30))}
+  wb.Workbook={Views:[{RTL:true}]};X.writeFile(wb,name+'.xlsx')}catch(e){const rows=Object.values(sheets)[0];download(name+'.csv','﻿'+rows.map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv')}}
+
+/* --- رأس الوثائق والطباعة --- */
+function docHead(){const s=S.settings;return`<div class="dh"><div>المملكة المغربية<br>${MINISTRY}<br>${s.academy?'الأكاديمية الجهوية للتربية والتكوين لجهة '+esc(s.academy)+'<br>':''}${s.province?'المديرية الإقليمية '+esc(s.province)+'<br>':''}<b>${esc(s.school||'المؤسسة')}</b></div>
+ <div class="lg">${s.logo?`<img src="${s.logo}" alt="">`:''}</div><div style="text-align:left">السنة الدراسية: ${esc(s.year)}<br>${esc(s.cycle||'')}</div></div>`}
+const PRINT_CSS=`body{font-family:Cairo,Tahoma,sans-serif;direction:rtl;color:#000;margin:0;padding:14mm;font-size:14px}.dh{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0b5d3b;padding-bottom:8px;margin-bottom:14px;font-size:12.5px;line-height:1.6}.dh>div{flex:1}.lg{text-align:center}.lg img{max-height:70px}
+h1{text-align:center;font-size:22px;margin:18px 0;color:#0b5d3b}h2{font-size:17px;margin:12px 0 6px}table{width:100%;border-collapse:collapse;margin:8px 0}td,th{border:1px solid #333;padding:4px 6px;font-size:12.5px}th{background:#e6f4ec}
+.sg{display:flex;justify-content:space-between;margin-top:40px}.pb{page-break-after:always}.p{line-height:2.1;font-size:15px}.noprint{position:fixed;top:8px;left:8px}@media print{.noprint{display:none}body{padding:8mm}}
+.ttg td{height:44px;text-align:center;font-size:11.5px}.ttg th{background:#0b5d3b;color:#fff}.card{border:1px dashed #555;border-radius:10px;padding:8px;display:inline-flex;gap:8px;width:86mm;height:54mm;margin:2mm;vertical-align:top;overflow:hidden;font-size:12px}`;
+function printHTML(body,title='طباعة',land){const w=window.open('','_blank');if(!w){toast('اسمح بالنوافذ المنبثقة للطباعة');return}
+ w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet"><style>${PRINT_CSS}${land?'@page{size:A4 landscape}':''}</style></head><body><button class="noprint" onclick="print()" style="padding:10px 18px;font-size:16px;background:#0b5d3b;color:#fff;border:0;border-radius:8px">🖨️ طباعة</button>${body}<script>setTimeout(()=>print(),700)<\/script></body></html>`);w.document.close()}
+
+/* --- منشئ النماذج --- */
+// أنواع الحقول: text,num,date,time,sel,area,phone,student,staff,class,teacher,chk
+function fieldHTML(f,v){const id='f_'+f.k,val=v??f.d??'';
+ if(f.t==='sel')return`<label class="f">${f.l}<select id="${id}">${(typeof f.o==='function'?f.o():f.o).map(o=>`<option ${o==val?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
+ if(f.t==='area')return`<label class="f" style="grid-column:1/-1">${f.l}<textarea id="${id}">${esc(val)}</textarea></label>`;
+ if(f.t==='chk')return`<label class="chk" style="margin-bottom:10px"><input type="checkbox" id="${id}" ${val?'checked':''}> ${f.l}</label>`;
+ if(f.t==='class')return`<label class="f">${f.l}<select id="${id}"><option value="">—</option>${sortedClasses().map(c=>`<option value="${c.id}" ${c.id===val?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>`;
+ if(f.t==='staff'||f.t==='teacher'){const L=(f.t==='teacher'?teachers():S.staff).slice().sort((a,b)=>a.name.localeCompare(b.name,'ar'));return`<label class="f">${f.l}<select id="${id}"><option value="">—</option>${L.map(c=>`<option value="${c.id}" ${c.id===val?'selected':''}>${esc(c.name)}${c.subject?' — '+esc(c.subject):''}</option>`).join('')}</select></label>`}
+ if(f.t==='student'){const s=stu(val),cc=s?s.cls:'';return`<label class="f">القسم<select id="${id}_c" onchange="fillStu('${id}',this.value)"><option value="">—</option>${sortedClasses().map(c=>`<option value="${c.id}" ${c.id===cc?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
+   <label class="f">${f.l}<select id="${id}">${cc?stuOpts(cc,val):'<option value="">اختر القسم أولا</option>'}</select></label>`}
+ const ty={num:'number',date:'date',time:'time',phone:'tel'}[f.t]||'text';
+ return`<label class="f">${f.l}<input id="${id}" type="${ty}" value="${esc(val)}" ${f.t==='phone'?'inputmode="tel" dir="ltr"':''}></label>`}
+function stuOpts(cid,val){return'<option value="">—</option>'+byClass(cid).map(s=>`<option value="${s.id}" ${s.id===val?'selected':''}>${esc((s.num?s.num+'. ':'')+sName(s))}</option>`).join('')}
+function fillStu(id,cid){$('#'+id).innerHTML=stuOpts(cid)}
+function readForm(fields){const o={};for(const f of fields){const e=$('#f_'+f.k);if(!e)continue;o[f.k]=f.t==='chk'?e.checked:f.t==='num'?(e.value===''?'':+e.value):e.value.trim()}return o}
+function showVal(f,v){if(v==null||v==='')return'';if(f.t==='student')return sName(stu(v));if(f.t==='staff'||f.t==='teacher')return stf(v)?.name||'—';if(f.t==='class')return cName(v);if(f.t==='date')return fmtD(v);if(f.t==='chk')return v?'✔':'';return v}
+
+/* --- الوحدات العامة (إضافة/تعديل/حذف/بحث/تصدير) --- */
+const MODS={
+ psych:{t:'المواكبة النفسية والاجتماعية والصحية',ic:'💚',c:'psych',f:[{k:'date',l:'التاريخ',t:'date',d:today},{k:'student',l:'التلميذ(ة)',t:'student'},{k:'type',l:'النوع',t:'sel',o:['جلسة استماع','حالة اجتماعية','وضعية صحية','خطة مواكبة فردية','إحالة على شريك','خلية اليقظة','وقاية من الهدر المدرسي','تقرير حالة']},{k:'by',l:'المتدخل'},{k:'partner',l:'الشريك (عند الإحالة)'},{k:'status',l:'الحالة',t:'sel',o:['مفتوحة','قيد التتبع','مغلقة']},{k:'next',l:'موعد التتبع القادم',t:'date'},{k:'notes',l:'الملاحظات والإجراءات',t:'area'}],cols:['date','student','type','status','next']},
+ visits:{t:'سجل الزيارات',ic:'🚪',c:'visits',f:[{k:'date',l:'التاريخ',t:'date',d:today},{k:'time',l:'الساعة',t:'time',d:nowTime},{k:'name',l:'اسم الزائر'},{k:'rel',l:'الصفة',t:'sel',o:['ولي أمر','مفتش(ة)','شريك','مسؤول إداري','أخرى']},{k:'student',l:'التلميذ المعني',t:'student'},{k:'purpose',l:'موضوع الزيارة'},{k:'result',l:'النتيجة',t:'area'}],cols:['date','time','name','rel','purpose']},
+ convoc:{t:'استدعاءات أولياء الأمور',ic:'📨',c:'convoc',f:[{k:'student',l:'التلميذ(ة)',t:'student'},{k:'date',l:'تاريخ الحضور',t:'date',d:today},{k:'time',l:'الساعة',t:'time',d:'10:00'},{k:'reason',l:'سبب الاستدعاء',t:'sel',o:['الغياب المتكرر','السلوك','النتائج الدراسية','التأخرات','مجلس الانضباط','أمر يخص التلميذ']},{k:'status',l:'الحالة',t:'sel',o:['مرسل','حضر','لم يحضر']},{k:'notes',l:'ملاحظات',t:'area'}],cols:['student','date','reason','status'],act:['wa','print']},
+ sanctions:{t:'العقوبات والإجراءات التأديبية',ic:'⚖️',c:'sanctions',f:[{k:'date',l:'التاريخ',t:'date',d:today},{k:'student',l:'التلميذ(ة)',t:'student'},{k:'type',l:'الإجراء',t:'sel',o:['تنبيه','إنذار','توبيخ','استدعاء ولي الأمر','التزام كتابي','مجلس الانضباط','توقيف مؤقت','عمل لفائدة المؤسسة']},{k:'days',l:'مدة التوقيف (أيام)',t:'num'},{k:'reason',l:'السبب'},{k:'by',l:'الجهة المقررة',t:'sel',o:['الإدارة','مجلس القسم','مجلس الانضباط']},{k:'notes',l:'ملاحظات',t:'area'}],cols:['date','student','type','reason'],act:['wa','print']},
+ books:{t:'المكتبة المدرسية — الكتب',ic:'📚',c:'books',f:[{k:'code',l:'رقم الجرد'},{k:'title',l:'العنوان'},{k:'author',l:'المؤلف'},{k:'cat',l:'الصنف',t:'sel',o:['أدب','علوم','دين','تاريخ','مراجع','قصص','لغات','أخرى']},{k:'copies',l:'عدد النسخ',t:'num',d:1},{k:'place',l:'الرف'}],cols:['code','title','author','cat','copies']},
+ loans:{t:'المكتبة المدرسية — الإعارة',ic:'🔖',c:'loans',f:[{k:'book',l:'الكتاب',t:'sel',o:()=>['',...S.books.map(b=>b.title)]},{k:'student',l:'المستعير',t:'student'},{k:'date',l:'تاريخ الإعارة',t:'date',d:today},{k:'due',l:'تاريخ الإرجاع المتوقع',t:'date'},{k:'back',l:'أُرجع',t:'chk'}],cols:['book','student','date','due','back']},
+ agenda:{t:'الأجندة والتذكيرات',ic:'📅',c:'agenda',f:[{k:'date',l:'التاريخ',t:'date',d:today},{k:'time',l:'الساعة',t:'time'},{k:'title',l:'الموضوع'},{k:'type',l:'النوع',t:'sel',o:['اجتماع','مجلس','امتحان','زيارة','موعد إداري','مراسلة','نشاط','تذكير']},{k:'done',l:'منجز',t:'chk'},{k:'notes',l:'تفاصيل',t:'area'}],cols:['date','time','title','type','done']},
+ clubs:{t:'الأندية التربوية والأنشطة',ic:'🎭',c:'clubs',f:[{k:'name',l:'اسم النادي / النشاط'},{k:'sup',l:'المؤطر',t:'staff'},{k:'members',l:'عدد المنخرطين',t:'num'},{k:'day',l:'موعد النشاط'},{k:'date',l:'تاريخ آخر نشاط',t:'date'},{k:'notes',l:'الأنشطة المنجزة',t:'area'}],cols:['name','sup','members','day']},
+ meetings:{t:'المجالس والاجتماعات والمحاضر',ic:'🏛️',c:'meetings',f:[{k:'type',l:'المجلس',t:'sel',o:['مجلس التدبير','المجلس التربوي','المجلس التعليمي','مجلس القسم','مجلس الانضباط','اجتماع مع جمعية الآباء','اجتماع الأساتذة','أخرى']},{k:'date',l:'التاريخ',t:'date',d:today},{k:'time',l:'الساعة',t:'time'},{k:'place',l:'المكان'},{k:'agenda',l:'جدول الأعمال',t:'area'},{k:'present',l:'الحاضرون',t:'area'},{k:'decisions',l:'القرارات والتوصيات',t:'area'}],cols:['type','date','place'],act:['print']},
+ inventory:{t:'الممتلكات والمخزون',ic:'📦',c:'inventory',f:[{k:'code',l:'رقم الجرد'},{k:'item',l:'العتاد'},{k:'qty',l:'الكمية',t:'num',d:1},{k:'place',l:'المكان'},{k:'state',l:'الحالة',t:'sel',o:['جيدة','متوسطة','معطلة','للإصلاح']},{k:'date',l:'تاريخ الاقتناء',t:'date'}],cols:['code','item','qty','place','state']},
+ textbook:{t:'دفتر النصوص',ic:'📝',c:'textbook',f:[{k:'date',l:'التاريخ',t:'date',d:today},{k:'cls',l:'القسم',t:'class'},{k:'teacher',l:'الأستاذ(ة)',t:'teacher'},{k:'title',l:'عنوان الدرس'},{k:'content',l:'المضامين والأنشطة',t:'area'},{k:'hw',l:'الواجبات'}],cols:['date','cls','teacher','title']},
+ staffAbs:{t:'غياب الموظفين والأساتذة',ic:'🧾',c:'staffAbs',f:[{k:'staff',l:'الموظف(ة)',t:'staff'},{k:'from',l:'من',t:'date',d:today},{k:'to',l:'إلى',t:'date',d:today},{k:'type',l:'النوع',t:'sel',o:['غياب','رخصة مرضية','رخصة إدارية','رخصة استثنائية','تأخر','تكوين','إشعار مسبق']},{k:'reason',l:'السبب'},{k:'just',l:'مبرر',t:'chk'},{k:'notes',l:'ملاحظات',t:'area'}],cols:['staff','from','to','type','just'],act:['affected']}
+};
+let modState={};
+function renderMod(key,el){const m=MODS[key],st=modState[key]=modState[key]||{q:''};let rows=S[m.c]||[];
+ const q=st.q.trim();if(q)rows=rows.filter(r=>m.f.some(f=>String(showVal(f,r[f.k])).includes(q)));
+ rows=[...rows].sort((a,b)=>String(b.date||b.from||'').localeCompare(String(a.date||a.from||''))||(b.ts||0)-(a.ts||0));
+ const cols=m.cols.map(k=>m.f.find(f=>f.k===k));
+ el.innerHTML=`<div class="card"><div class="row sb"><h3 style="margin:0">${m.ic} ${m.t} <span class="tag">${(S[m.c]||[]).length}</span></h3><div class="row"><input placeholder="بحث…" style="width:180px" value="${esc(st.q)}" oninput="modState['${key}'].q=this.value;renderMod('${key}',this.closest('.modwrap'))" id="ms_${key}"><button class="btn" onclick="editMod('${key}')">＋ إضافة</button><button class="btn w" onclick="expMod('${key}')">⬇ Excel</button></div></div>
+ <div class="scroll" style="margin-top:12px">${rows.length?`<table class="tbl stack"><thead><tr>${cols.map(c=>`<th>${c.l}</th>`).join('')}<th></th></tr></thead><tbody>${rows.map(r=>`<tr class="clk" onclick="editMod('${key}','${r.id}')">${cols.map(c=>`<td>${esc(showVal(c,r[c.k]))}</td>`).join('')}<td onclick="event.stopPropagation()" style="white-space:nowrap">${(m.act||[]).map(a=>modAct(key,a,r)).join('')}<button class="btn sm w" onclick="delMod('${key}','${r.id}')" title="حذف">🗑</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">لا توجد بيانات بعد — اضغط «إضافة»</div>'}</div></div>`;
+ const inp=el.querySelector('#ms_'+key);if(st.q&&inp){inp.focus();inp.setSelectionRange(99,99)}}
+function modAct(key,a,r){if(a==='wa')return`<button class="btn sm wa" onclick="modWA('${key}','${r.id}')">واتساب</button> `;if(a==='print')return`<button class="btn sm s" onclick="modPrint('${key}','${r.id}')">🖨</button> `;if(a==='affected')return`<button class="btn sm s" onclick="affected('${r.id}')">الحصص المتأثرة</button> `;return''}
+function editMod(key,id){const m=MODS[key],r=id?S[m.c].find(x=>x.id===id):{};const v=k=>{if(r[k]!=null)return r[k];const f=m.f.find(f=>f.k===k);return typeof f.d==='function'?f.d():f.d};
+ modal(`<h2>${m.ic} ${id?'تعديل':'إضافة'} — ${m.t}</h2><div class="fg">${m.f.map(f=>fieldHTML(f,v(f.k))).join('')}</div><div class="row"><button class="btn" id="svB">حفظ</button><button class="btn w" onclick="closeModal()">إلغاء</button></div>`,true);
+ $('#svB').onclick=()=>{const o=readForm(m.f);if(id)Object.assign(r,o);else S[m.c].push({id:uid(),ts:Date.now(),...o});save();closeModal();toast('تم الحفظ');route()}}
+function delMod(key,id){ask('حذف هذا السجل نهائيا؟',()=>{const m=MODS[key];S[m.c]=S[m.c].filter(x=>x.id!==id);save();route();toast('تم الحذف')},'حذف')}
+function expMod(key){const m=MODS[key];exportXLSX(m.t,{[m.t]:[m.f.map(f=>f.l),...S[m.c].map(r=>m.f.map(f=>showVal(f,r[f.k])))]})}
+function modWA(key,id){const r=S[MODS[key].c].find(x=>x.id===id),s=stu(r.student);if(!s)return;
+ const txt=key==='convoc'?`السلام عليكم، تحية طيبة.\nنستدعي ولي أمر التلميذ(ة) ${sName(s)} (${cName(s.cls)}) للحضور إلى المؤسسة يوم ${fmtD(r.date)} على الساعة ${r.time||''} بخصوص: ${r.reason}.${sig()}`:
+ `السلام عليكم، نخبركم أنه تقرر في حق التلميذ(ة) ${sName(s)} (${cName(s.cls)}) الإجراء التالي: ${r.type}${r.days?' لمدة '+r.days+' أيام':''}، بسبب: ${r.reason||''}. المرجو التواصل مع الإدارة.${sig()}`;openWA(s.phone,txt)}
+function modPrint(key,id){const r=S[MODS[key].c].find(x=>x.id===id);if(key==='convoc')return printDocT('convoc',{student:r.student,date:r.date,time:r.time,reason:r.reason});
+ if(key==='sanctions')return printDocT('sanction',{student:r.student,type:r.type,reason:r.reason,days:r.days,date:r.date});
+ if(key==='meetings')printHTML(docHead()+`<h1>محضر ${esc(r.type)}</h1><p class="p">انعقد يوم ${fmtD(r.date)} ${r.time?'على الساعة '+esc(r.time):''} ${r.place?'بـ'+esc(r.place):''} اجتماع ${esc(r.type)}.</p><h2>جدول الأعمال</h2><p class="p">${esc(r.agenda).replace(/\n/g,'<br>')}</p><h2>الحاضرون</h2><p class="p">${esc(r.present).replace(/\n/g,'<br>')}</p><h2>القرارات والتوصيات</h2><p class="p">${esc(r.decisions).replace(/\n/g,'<br>')}</p><div class="sg"><span>كاتب المجلس</span><span>رئيس المجلس</span></div>`,'محضر')}
+/* ===== الهيكل والتنقل ===== */
+MODS.staff={t:'الموظفون والأساتذة',ic:'👥',c:'staff',f:[{k:'name',l:'الاسم الكامل'},{k:'role',l:'المهمة',t:'sel',o:['أستاذ(ة)','مدير(ة)','حارس(ة) عام(ة)','ناظر(ة)','مسير(ة) المصالح المادية','ملحق(ة) تربوي(ة)','ملحق(ة) إداري(ة)','مستشار(ة) في التوجيه','مساعد(ة) اجتماعي(ة)','عون','أخرى']},{k:'subject',l:'المادة المدرسة',t:'sel',o:()=>['',...S.subjects.map(s=>s.name)]},{k:'ppr',l:'رقم التأجير'},{k:'phone',l:'الهاتف',t:'phone'},{k:'maxWeek',l:'الحصة الأسبوعية القصوى',t:'num',d:24},{k:'grade',l:'الإطار / الدرجة'},{k:'pin',l:'رمز دخول الأستاذ(ة)',d:'0000'}],cols:['name','role','subject','phone'],act:['wa2']};
+const _modAct=modAct;modAct=(key,a,r)=>a==='wa2'?(r.phone?`<a class="btn sm wa" href="${esc(waUrl(r.phone,''))}" target="_blank">واتساب</a> `:''):_modAct(key,a,r);
+
+const NAV_ADMIN=[['الرئيسية'],['dash','🏠','لوحة القيادة'],['alerts','🔔','التنبيهات'],
+ ['التلاميذ والحياة المدرسية'],['students','🎓','التلاميذ والأقسام'],['abs','✅','الغياب والمواظبة'],['excl','🚫','الإخراج والانضباط'],['sanctions','⚖️','العقوبات'],['psych','💚','المواكبة النفسية والصحية'],
+ ['التدبير التربوي'],['tt','🗓️','جداول الحصص'],['staff','👥','الموظفون والأساتذة'],['staffAbs','🧾','غياب الموظفين'],['textbook','📝','دفتر النصوص'],
+ ['التواصل'],['comm','📨','التواصل مع الأسر'],['meetings','🏛️','المجالس والمحاضر'],['clubs','🎭','الأندية والأنشطة'],['agenda','📅','الأجندة والتذكيرات'],
+ ['التقويم والوثائق'],['results','🏆','النتائج'],['exams','📋','الامتحانات والحراسة'],['docs','📄','الوثائق والشواهد'],['library','📚','المكتبة المدرسية'],['inventory','📦','الممتلكات'],
+ ['النظام'],['stats','📊','الإحصائيات'],['settings','⚙️','الإعدادات والحماية']];
+const NAV_T=[['فضاء الأستاذ(ة)'],['t-home','🏠','فضائي'],['t-abs','✅','تسجيل الغياب'],['t-excl','🚫','إخراج تلميذ(ة)'],['t-me','🙋','إشعار بغيابي'],['t-tt','🗓️','جدول حصصي'],['t-classes','🎓','أقسامي'],['t-book','📝','دفتر النصوص'],['t-set','⚙️','الربط والإعدادات']];
+const BOT_A=[['dash','🏠','الرئيسية'],['alerts','🔔','التنبيهات'],['abs','✅','الغياب'],['tt','🗓️','الجداول']],BOT_T=[['t-home','🏠','فضائي'],['t-abs','✅','الغياب'],['t-excl','🚫','إخراج'],['t-tt','🗓️','جدولي']];
+const TITLES={};[...NAV_ADMIN,...NAV_T].forEach(n=>{if(n[1])TITLES[n[0]]=n[1]+' '+n[2]});
+
+function shell(){const T=SES.role==='teacher',nav=T?NAV_T:NAV_ADMIN,me=T?stf(SES.tid):null;
+ $('#root').innerHTML=`<div id="app"><aside id="side"><div class="brand"><div class="logo">م</div><div><b>المعين في التدبير الإداري</b><small>${esc(S.settings.school||'المؤسسة')}</small></div></div>
+ <nav id="nav">${nav.map(n=>n[1]?`<a href="#${n[0]}" data-v="${n[0]}"><span class="ic">${n[1]}</span>${n[2]}<span class="bd" data-b="${n[0]}" hidden></span></a>`:`<div class="grp">${n[0]}</div>`).join('')}
+ <div class="grp">${T?esc(me?.name||''):'الإدارة'}</div><a href="#" onclick="logout();return false"><span class="ic">🚪</span>تسجيل الخروج</a></nav></aside><div id="shade" onclick="document.body.classList.remove('nav')"></div>
+ <div id="main"><header id="top"><button class="iconbtn" id="menuBtn" onclick="document.body.classList.toggle('nav')" aria-label="القائمة">☰</button><h1 id="vt"></h1>${T?'':`<input id="gsearch" placeholder="🔎 بحث عن تلميذ، أستاذ، قسم…" onkeydown="if(event.key==='Enter')gSearch(this.value)">`}<span id="syncDot" class="tag gr" title="المزامنة" hidden>⟳</span></header><main id="view"></main></div>
+ <nav id="bottom">${(T?BOT_T:BOT_A).map(n=>`<a href="#${n[0]}" data-v="${n[0]}"><i>${n[1]}</i>${n[2]}<span class="bd" data-b="${n[0]}" hidden></span></a>`).join('')}<a href="#" onclick="document.body.classList.add('nav');return false"><i>☰</i>القائمة</a></nav></div>`;
+ updBadges()}
+function updBadges(){if(!SES)return;const un=S.alerts.filter(a=>!a.read).length,ex=S.exclusions.filter(e=>e.status==='قيد المعالجة').length;
+ $$('[data-b]').forEach(b=>{const n=b.dataset.b==='alerts'?un:b.dataset.b==='excl'?ex:0;b.hidden=!n;b.textContent=n})}
+const VIEWS={};
+function route(){if(!SES)return;let v=location.hash.slice(1)||(SES.role==='teacher'?'t-home':'dash');
+ if(SES.role==='teacher'&&!v.startsWith('t-'))v='t-home';if(SES.role==='admin'&&v.startsWith('t-'))v='dash';
+ document.body.classList.remove('nav');$$('#nav a,#bottom a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+ $('#vt').textContent=TITLES[v]||'';const el=$('#view');const keepY=route._v===v?scrollY:0;route._v=v;
+ if(VIEWS[v])VIEWS[v](el);else if(MODS[v])modWrap(v,el);else el.innerHTML='<div class="empty">الصفحة غير موجودة</div>';if(!keepY)scrollTo(0,0)}
+function modWrap(k,el){el.innerHTML='<div class="modwrap"></div>';renderMod(k,el.firstChild)}
+addEventListener('hashchange',route);
+
+/* ===== الدخول ===== */
+function loginView(){const has=S.settings.school||S.students.length||S.staff.length;
+ if(!has&&!S.settings.setupDone)return setupView();
+ let role='admin';const draw=()=>{const T=teachers().sort((a,b)=>a.name.localeCompare(b.name,'ar'));
+ $('#root').innerHTML=`<div class="login"><div class="box"><div class="row"><div class="logo">م</div><div><b style="font-size:18px">المعين في التدبير الإداري</b><div class="mut">${esc(S.settings.school||'')}</div></div></div>
+ <div class="roles"><button class="${role==='admin'?'on':''}" onclick="lgRole('admin')"><i>🏫</i>الإدارة</button><button class="${role==='teacher'?'on':''}" onclick="lgRole('teacher')"><i>👨‍🏫</i>الأستاذ(ة)</button></div>
+ ${role==='teacher'?(T.length?`<label class="f">اسم الأستاذ(ة)<select id="lgT">${T.map(t=>`<option value="${t.id}">${esc(t.name)} — ${esc(t.subject||'')}</option>`).join('')}</select></label>`:`<p class="mut">لا توجد لائحة الأساتذة على هذا الجهاز بعد. اربط الجهاز بالمؤسسة برمز الربط أو بملف من الإدارة.</p><button class="btn s" onclick="linkDevice()">🔗 ربط الجهاز بالمؤسسة</button>`):''}
+ ${role==='admin'||T.length?`<label class="f">الرمز السري<input id="lgP" type="password" inputmode="numeric" placeholder="••••" onkeydown="if(event.key==='Enter')doLogin()"></label><button class="btn" style="width:100%" onclick="doLogin()">دخول</button>`:''}
+ <p class="mut" id="lgM" style="margin-top:10px">${role==='admin'?'الرمز الافتراضي للإدارة: 1234 — غيّره من الإعدادات.':'رمز الأستاذ(ة) تمنحه الإدارة (الافتراضي 0000).'}</p></div></div>`};
+ window.lgRole=r=>{role=r;draw()};
+ window.doLogin=()=>{const p=$('#lgP').value;if(role==='admin'){if(p===String(S.settings.adminPin)){startSession({role:'admin'})}else $('#lgM').textContent='الرمز غير صحيح'}
+  else{const t=stf($('#lgT').value);if(t&&p===String(t.pin||'0000'))startSession({role:'teacher',tid:t.id});else $('#lgM').textContent='الرمز غير صحيح'}};draw()}
+function setupView(){$('#root').innerHTML=`<div class="login"><div class="box"><div class="row"><div class="logo">م</div><div><b style="font-size:18px">مرحبا بكم في المعين</b><div class="mut">الإعداد الأولي للمؤسسة</div></div></div><br>
+ <label class="f">اسم المؤسسة<input id="s1" placeholder="مثال: الثانوية الإعدادية …"></label><label class="f">السلك<select id="s4"><option>الثانوي الإعدادي</option><option>الثانوي التأهيلي</option><option>الابتدائي</option></select></label>
+ <label class="f">المديرية الإقليمية<input id="s2"></label><label class="f">رمز سري جديد للإدارة<input id="s3" type="password" inputmode="numeric" value=""></label>
+ <button class="btn" style="width:100%" onclick="finishSetup()">بدء العمل</button><button class="btn w" style="width:100%;margin-top:8px" onclick="linkDevice()">🔗 هذا جهاز أستاذ(ة): ربطه بالمؤسسة</button>
+ <button class="btn s" style="width:100%;margin-top:8px" onclick="loadDemo()">✨ تجربة التطبيق ببيانات نموذجية</button></div></div>`}
+function finishSetup(){S.settings.school=$('#s1').value.trim();S.settings.province=$('#s2').value.trim();S.settings.cycle=$('#s4').value;if($('#s3').value)S.settings.adminPin=$('#s3').value;S.settings.setupDone=true;save();startSession({role:'admin'})}
+function startSession(s){SES=s;try{localStorage.setItem('muin-ses',JSON.stringify(s))}catch(e){}shell();route();Sync.start()}
+function logout(){SES=null;try{localStorage.removeItem('muin-ses')}catch(e){}Sync.stop();location.hash='';loginView()}
+
+/* ===== لوحة القيادة ===== */
+VIEWS.dash=el=>{const t=today(),ab=S.absences.filter(a=>a.date===t),abS=new Set(ab.map(a=>a.student)).size,N=S.students.length;
+ const rate=N?(100-abS/N*100).toFixed(1):'—',un=S.alerts.filter(a=>!a.read),pend=S.exclusions.filter(e=>e.status==='قيد المعالجة');
+ const tabs=S.staffAbs.filter(a=>a.from<=t&&(a.to||a.from)>=t);
+ const last7=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const k=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());const n=new Set(S.absences.filter(a=>a.date===k).map(a=>a.student)).size;return[k,n]});
+ const mx=Math.max(1,...last7.map(x=>x[1])),ag=S.agenda.filter(a=>!a.done&&a.date>=t).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).slice(0,5);
+ el.innerHTML=`<div class="card" style="background:linear-gradient(120deg,#0b5d3b,#13804f);color:#fff;border:0"><div class="row sb"><div><div style="font-size:22px;font-weight:800">${esc(S.settings.school||'المؤسسة')}</div><div style="opacity:.85">${DAYS[dayIdx(t)]||'الأحد'} ${fmtD(t)} — السنة الدراسية ${esc(S.settings.year)}</div></div>
+ <div class="row"><a class="btn" style="background:var(--gold);color:#14231b" href="#abs">✅ تسجيل الغياب</a><a class="btn" style="background:#fff;color:var(--g)" href="#tt">🗓️ جداول الحصص</a></div></div></div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr))">
+ <div class="kpi k1"><b>${N}</b><span>عدد التلاميذ</span></div><div class="kpi k2"><b>${S.classes.length}</b><span>عدد الأقسام</span></div><div class="kpi k3"><b>${rate}${N?'%':''}</b><span>نسبة الحضور اليوم</span></div>
+ <div class="kpi k4"><b>${abS}</b><span>غائبون اليوم</span></div><div class="kpi k5"><b>${un.length}</b><span>تنبيهات جديدة</span></div><div class="kpi k6"><b>${tabs.length}</b><span>أساتذة/موظفون غائبون</span></div></div><br>
+ <div class="g2"><div class="card"><h3>🔔 آخر التنبيهات <a href="#alerts" class="mut" style="margin-inline-start:auto">الكل</a></h3>${un.length?un.slice(-6).reverse().map(alertHTML).join(''):'<div class="empty">لا توجد تنبيهات جديدة</div>'}</div>
+ <div class="card"><h3>📈 الغياب خلال 7 أيام</h3>${last7.map(([k,n])=>`<div class="hb"><span>${DAYS[dayIdx(k)]||'الأحد'} ${fmtD(k).slice(0,5)}</span><div class="bar"><i style="width:${n/mx*100}%;background:${n?'var(--org)':'var(--g2)'}"></i></div><b>${n}</b></div>`).join('')}
+ <h3 style="margin-top:16px">🚫 إخراجات قيد المعالجة: ${pend.length}</h3>${pend.slice(0,4).map(e=>`<div class="sess"><span>${esc(sName(stu(e.student)))}</span><span class="tag">${esc(cName(e.cls))}</span><span class="mut">${esc(e.reason)}</span><button class="btn sm" style="margin-inline-start:auto" onclick="treatExcl('${e.id}')">معالجة</button></div>`).join('')||'<p class="mut">لا شيء</p>'}</div>
+ <div class="card"><h3>📅 مواعيد قادمة <a href="#agenda" class="mut" style="margin-inline-start:auto">الأجندة</a></h3>${ag.map(a=>`<div class="sess"><b class="t">${fmtD(a.date).slice(0,5)} ${esc(a.time||'')}</b>${esc(a.title)}<span class="tag gr" style="margin-inline-start:auto">${esc(a.type)}</span></div>`).join('')||'<p class="mut">لا مواعيد مسجلة</p>'}</div>
+ <div class="card"><h3>⚡ وصول سريع</h3><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));gap:8px">${[['students','🎓','التلاميذ'],['excl','🚫','الإخراج'],['comm','📨','واتساب الأسر'],['docs','📄','الوثائق'],['exams','📋','الحراسة'],['stats','📊','الإحصائيات']].map(x=>`<a class="btn s" href="#${x[0]}" style="justify-content:center">${x[1]} ${x[2]}</a>`).join('')}</div>
+ ${N?'':'<p class="mut" style="margin-top:12px">ابدأ باستيراد لوائح التلاميذ من مسار في صفحة «التلاميذ والأقسام».</p>'}</div></div>`};
+
+/* ===== التلاميذ والأقسام ===== */
+let stTab='classes',stQ='',stC='';
+VIEWS.students=el=>{el.innerHTML=`<div class="tabs">${[['classes','الأقسام'],['list','لائحة التلاميذ'],['import','استيراد لوائح مسار / Excel']].map(t=>`<button class="${stTab===t[0]?'on':''}" onclick="stTab='${t[0]}';route()">${t[1]}</button>`).join('')}</div><div id="stb"></div>`;
+ const b=$('#stb');if(stTab==='classes')classesTab(b);else if(stTab==='list')stuList(b);else importTab(b)};
+function classesTab(b){const L=sortedClasses();b.innerHTML=`<div class="row sb" style="margin-bottom:12px"><span class="mut">${L.length} قسم — ${S.students.length} تلميذ(ة)</span><button class="btn" onclick="editClass()">＋ قسم جديد</button></div>
+ <div class="grid">${L.map(c=>{const n=S.students.filter(s=>s.cls===c.id),g=n.filter(s=>s.gender==='أنثى').length;return`<div class="card" style="margin:0"><div class="row sb"><b style="font-size:17px">${esc(c.name)}</b><span class="tag">${esc(c.level||'')}</span></div>
+ <div class="mut">${n.length} تلميذ(ة) — إناث: ${g}${c.room?' — القاعة: '+esc(S.rooms.find(r=>r.id===c.room)?.name||''):''}</div><div class="row" style="margin-top:10px"><button class="btn sm" onclick="stTab='list';stC='${c.id}';route()">اللائحة</button><button class="btn sm s" onclick="editClass('${c.id}')">تعديل</button><button class="btn sm w" onclick="printClassList('${c.id}')">🖨</button></div></div>`}).join('')||'<div class="empty">لا توجد أقسام. استورد لوائح مسار أو أضف قسما.</div>'}</div>`}
+function editClass(id){const c=id?cls(id):{};modal(`<h2>${id?'تعديل القسم':'قسم جديد'}</h2><div class="fg"><label class="f">اسم القسم<input id="cn" value="${esc(c.name||'')}" placeholder="1APIC-1"></label><label class="f">المستوى<input id="cl" list="lvls" value="${esc(c.level||'')}"><datalist id="lvls">${levels().map(l=>`<option>${esc(l)}</option>`).join('')}</datalist></label>
+ <label class="f">القاعة القارة (اختياري)<select id="cr"><option value="">— بدون —</option>${S.rooms.map(r=>`<option value="${r.id}" ${r.id===c.room?'selected':''}>${esc(r.name)}</option>`).join('')}</select></label><label class="f">الأستاذ(ة) الرئيس(ة)<select id="cp"><option value="">—</option>${teachers().map(t=>`<option value="${t.id}" ${t.id===c.pp?'selected':''}>${esc(t.name)}</option>`).join('')}</select></label></div>
+ <div class="row"><button class="btn" id="svC">حفظ</button>${id?`<button class="btn r" id="dlC">حذف القسم</button>`:''}<button class="btn w" onclick="closeModal()">إلغاء</button></div>`);
+ $('#svC').onclick=()=>{const o={name:$('#cn').value.trim(),level:$('#cl').value.trim(),room:$('#cr').value,pp:$('#cp').value};if(!o.name)return toast('أدخل اسم القسم');if(id)Object.assign(c,o);else S.classes.push({id:uid(),...o});save();closeModal();route()};
+ if(id)$('#dlC').onclick=()=>ask('حذف القسم وجميع تلاميذه؟',()=>{S.classes=S.classes.filter(x=>x.id!==id);S.students=S.students.filter(s=>s.cls!==id);save();route()},'حذف')}
+function stuList(b){let L=S.students;if(stC)L=L.filter(s=>s.cls===stC);const q=stQ.trim();if(q)L=L.filter(s=>(sName(s)+' '+(s.code||'')).includes(q));
+ L=[...L].sort((a,c)=>cName(a.cls).localeCompare(cName(c.cls),'ar',{numeric:true})||(+a.num||0)-(+c.num||0));
+ b.innerHTML=`<div class="card"><div class="row"><select style="width:auto" onchange="stC=this.value;route()"><option value="">كل الأقسام</option>${sortedClasses().map(c=>`<option value="${c.id}" ${c.id===stC?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+ <input id="stq" placeholder="بحث بالاسم أو رمز مسار" style="flex:1;min-width:160px" value="${esc(stQ)}" oninput="stQ=this.value;stuList($('#stb'));const i=$('#stq');i.focus();i.setSelectionRange(99,99)"><button class="btn" onclick="editStu()">＋ تلميذ(ة)</button><button class="btn w" onclick="expStudents()">⬇ Excel</button></div>
+ <p class="mut">${L.length} نتيجة</p><div class="scroll">${L.length?`<table class="tbl stack"><thead><tr><th>ر.ت</th><th>رمز مسار</th><th>الاسم الكامل</th><th>القسم</th><th>النوع</th><th>هاتف ولي الأمر</th><th>الغياب (س)</th></tr></thead><tbody>${L.slice(0,400).map(s=>`<tr class="clk" onclick="stuFile('${s.id}')"><td>${esc(s.num||'')}</td><td>${esc(s.code||'')}</td><td><b>${esc(sName(s))}</b></td><td>${esc(cName(s.cls))}</td><td>${esc(s.gender||'')}</td><td dir="ltr">${esc(s.phone||'')}</td><td>${absHours(s.id)||''}</td></tr>`).join('')}</tbody></table>${L.length>400?'<p class="mut">تُعرض أول 400 نتيجة — استعمل البحث أو اختر قسما.</p>':''}`:'<div class="empty">لا يوجد تلاميذ</div>'}</div></div>`}
+const absHours=id=>S.absences.filter(a=>a.student===id&&!a.just).reduce((n,a)=>n+(+a.hours||1),0);
+const STU_F=[{k:'code',l:'رمز مسار'},{k:'num',l:'الرقم الترتيبي',t:'num'},{k:'lname',l:'النسب'},{k:'fname',l:'الاسم'},{k:'gender',l:'النوع',t:'sel',o:['ذكر','أنثى']},{k:'birth',l:'تاريخ الازدياد',t:'date'},{k:'bplace',l:'مكان الازدياد'},{k:'cls',l:'القسم',t:'class'},{k:'parent',l:'اسم ولي الأمر'},{k:'phone',l:'هاتف ولي الأمر',t:'phone'},{k:'phone2',l:'هاتف ثان',t:'phone'},{k:'address',l:'العنوان'},{k:'notes',l:'ملاحظات',t:'area'}];
+function editStu(id){const s=id?stu(id):{cls:stC};modal(`<h2>${id?'تعديل بيانات التلميذ(ة)':'تلميذ(ة) جديد(ة)'}</h2><div class="fg">${STU_F.map(f=>fieldHTML(f,s[f.k])).join('')}</div><div class="row"><button class="btn" id="svS">حفظ</button>${id?'<button class="btn r" id="dlS">حذف</button>':''}<button class="btn w" onclick="closeModal()">إلغاء</button></div>`,true);
+ $('#svS').onclick=()=>{const o=readForm(STU_F);if(!o.lname&&!o.fname)return toast('أدخل الاسم');if(id)Object.assign(s,o);else S.students.push({id:uid(),...o});save();closeModal();route()};
+ if(id)$('#dlS').onclick=()=>ask('حذف التلميذ(ة)؟',()=>{S.students=S.students.filter(x=>x.id!==id);save();route()},'حذف')}
+function expStudents(){const L=stC?byClass(stC):S.students;exportXLSX('لائحة التلاميذ',{'التلاميذ':[STU_F.map(f=>f.l),...L.map(s=>STU_F.map(f=>showVal(f,s[f.k])))]})}
+function stuFile(id){const s=stu(id);if(!s)return;const ab=S.absences.filter(a=>a.student===id),ex=S.exclusions.filter(e=>e.student===id),sa=S.sanctions.filter(x=>x.student===id),gr=S.grades.filter(g=>g.student===id),ps=SES.role==='admin'?S.psych.filter(p=>p.student===id):[];
+ modal(`<div class="row sb"><h2 style="margin:0">🎓 ${esc(sName(s))}</h2><span class="tag">${esc(cName(s.cls))}</span></div><p class="mut">رمز مسار: ${esc(s.code||'—')} — ${esc(s.gender||'')} — مزداد(ة) ${fmtD(s.birth)} ${esc(s.bplace||'')}<br>ولي الأمر: ${esc(s.parent||'—')} — <span dir="ltr">${esc(s.phone||'لا هاتف')}</span></p>
+ <div class="grid" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:8px"><div class="kpi k4"><b>${absHours(id)}</b><span>ساعات غياب</span></div><div class="kpi k3"><b>${ex.length}</b><span>إخراج</span></div><div class="kpi k5"><b>${sa.length}</b><span>عقوبات</span></div><div class="kpi k2"><b>${gr.length?gr[gr.length-1].avg:'—'}</b><span>آخر معدل</span></div></div>
+ <div class="row" style="margin:14px 0">${s.phone?`<button class="btn wa" onclick="openWA(stu('${id}').phone,'السلام عليكم، ولي أمر التلميذ(ة) '+sName(stu('${id}'))+'، ')">💬 واتساب ولي الأمر</button><a class="btn w" href="tel:${esc(s.phone)}">📞 اتصال</a>`:''}
+ ${SES.role==='admin'?`<button class="btn s" onclick="printDocT('school',{student:'${id}'})">شهادة مدرسية</button><button class="btn s" onclick="printDocT('entry',{student:'${id}'})">ورقة الدخول</button><button class="btn s" onclick="closeModal();editMod('convoc');setTimeout(()=>{$('#f_student_c').value='${s.cls}';fillStu('f_student','${s.cls}');$('#f_student').value='${id}'},50)">استدعاء</button><button class="btn w" onclick="editStu('${id}')">✏️ تعديل</button>`:''}</div>
+ ${ab.length?`<h3>الغياب</h3><div class="scroll"><table class="tbl"><tr><th>التاريخ</th><th>الحصة</th><th>المادة</th><th>مبرر</th></tr>${ab.slice(-15).reverse().map(a=>`<tr><td>${fmtD(a.date)}</td><td>${esc(a.period||'')}</td><td>${esc(a.subject||'')}</td><td>${a.just?'✔ '+esc(a.just):'—'}</td></tr>`).join('')}</table></div>`:''}
+ ${ex.length?`<h3>الإخراج من القسم</h3>${ex.map(e=>`<div class="sess">${fmtD(e.date)} — ${esc(e.reason)} <span class="tag ${e.status==='قيد المعالجة'?'o':''}">${esc(e.status)}</span></div>`).join('')}`:''}
+ ${sa.length?`<h3>العقوبات</h3>${sa.map(e=>`<div class="sess">${fmtD(e.date)} — ${esc(e.type)} — ${esc(e.reason||'')}</div>`).join('')}`:''}
+ ${ps.length?`<h3>المواكبة</h3>${ps.map(e=>`<div class="sess">${fmtD(e.date)} — ${esc(e.type)} <span class="tag">${esc(e.status)}</span></div>`).join('')}`:''}
+ <div class="row" style="margin-top:12px"><button class="btn w" onclick="closeModal()">إغلاق</button></div>`,true)}
+function gSearch(q){q=q.trim();if(!q)return;const st=S.students.filter(s=>(sName(s)+' '+(s.code||'')).includes(q)).slice(0,30),sf=S.staff.filter(s=>s.name.includes(q)),cl=S.classes.filter(c=>c.name.includes(q));
+ modal(`<h2>نتائج البحث: ${esc(q)}</h2>${cl.map(c=>`<div class="sess clk" style="cursor:pointer" onclick="closeModal();stTab='list';stC='${c.id}';location.hash='students';route()">🏫 ${esc(c.name)}</div>`).join('')}${st.map(s=>`<div class="sess" style="cursor:pointer" onclick="stuFile('${s.id}')">🎓 ${esc(sName(s))} <span class="tag">${esc(cName(s.cls))}</span></div>`).join('')}${sf.map(s=>`<div class="sess">👤 ${esc(s.name)} <span class="tag gr">${esc(s.role)}</span> <span dir="ltr" class="mut">${esc(s.phone||'')}</span></div>`).join('')}${!st.length&&!sf.length&&!cl.length?'<div class="empty">لا نتائج</div>':''}<button class="btn w" onclick="closeModal()">إغلاق</button>`)}
+
+/* --- استيراد مسار / Excel --- */
+let impData=null;
+function importTab(b){b.innerHTML=`<div class="card"><h3>📥 استيراد لوائح التلاميذ</h3><p class="mut">صدّر لوائح الأقسام من منظومة مسار (ملف Excel، ورقة لكل قسم أو ملف لكل قسم) ثم اخترها هنا. يتعرف التطبيق تلقائيا على أعمدة: رقم التلميذ، النسب، الاسم، النوع، تاريخ ومكان الازدياد، الهاتف، وعلى اسم القسم من رأس اللائحة أو اسم الورقة.</p>
+ <input type="file" id="impF" accept=".xlsx,.xls,.csv" multiple><div class="row" style="margin-top:10px"><label class="f" style="flex:1">المستوى (اختياري — إن لم يُستنتج تلقائيا)<input id="impL" placeholder="مثال: الأولى إعدادي"></label></div><div id="impP"></div></div>`;
+ $('#impF').onchange=async e=>{const X=await xlsx();impData=[];for(const f of e.target.files){const wb=X.read(await f.arrayBuffer(),{type:'array',cellDates:true});for(const sn of wb.SheetNames){const r=parseSheet(X.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,defval:''}),sn,f.name);if(r&&r.rows.length)impData.push(r)}}
+  $('#impP').innerHTML=impData.length?`<div class="scroll"><table class="tbl"><tr><th>القسم</th><th>المستوى</th><th>عدد التلاميذ</th><th>مثال</th></tr>${impData.map((d,i)=>`<tr><td><input value="${esc(d.cls)}" onchange="impData[${i}].cls=this.value"></td><td><input value="${esc(d.level)}" onchange="impData[${i}].level=this.value"></td><td>${d.rows.length}</td><td>${esc(d.rows[0].lname+' '+d.rows[0].fname)}</td></tr>`).join('')}</table></div>
+  <label class="chk" style="margin:10px 0"><input type="checkbox" id="impR" checked> تحديث التلاميذ الموجودين (حسب رمز مسار) بدل تكرارهم</label><button class="btn" onclick="doImport()">✔ تأكيد الاستيراد (${impData.reduce((n,d)=>n+d.rows.length,0)} تلميذ)</button>`:'<p class="mut">لم يُعثر على لوائح صالحة في الملف.</p>'}}
+function parseSheet(rows,sn,fn){let hi=-1,cn='';const has=(r,ws)=>r.findIndex(c=>ws.some(w=>String(c).replace(/\s+/g,' ').includes(w)));
+ for(let i=0;i<Math.min(rows.length,25);i++){const r=rows[i];const j=has(r,['القسم','Classe']);if(j>=0&&!cn){const txt=String(r[j]);const m=txt.split(/[:：]/)[1];cn=(m&&m.trim())||String(r.slice(j+1).find(c=>String(c).trim())||'').trim()}
+  if(has(r,['النسب','Nom'])>=0&&(has(r,['الاسم','الإسم','Prénom','Prenom'])>=0)){hi=i;break}}
+ if(hi<0)return null;const H=rows[hi].map(c=>String(c).trim());const col=ws=>H.findIndex(h=>ws.some(w=>h.includes(w)));
+ const C={code:col(['رقم التلميذ','رمز','Code','CNE','مسار']),ln:col(['النسب','Nom']),fn:H.findIndex(h=>/^(الاسم|الإسم|Prénom|Prenom)/.test(h)),g:col(['النوع','الجنس','Genre','Sexe']),b:col(['تاريخ الازدياد','تاريخ الولادة','Date']),bp:col(['مكان الازدياد','مكان الولادة','Lieu']),ph:col(['الهاتف','هاتف','Tél','Tel']),num:col(['ر.ت','ر ت','الرقم','N°','رت'])};
+ if(C.fn<0)C.fn=col(['الاسم','الإسم']);if(C.fn===C.ln)C.fn=-1;
+ const out=[];for(let i=hi+1;i<rows.length;i++){const r=rows[i];const ln=String(r[C.ln]??'').trim(),f=C.fn>=0?String(r[C.fn]??'').trim():'';if(!ln&&!f)continue;
+  let g=C.g>=0?String(r[C.g]).trim():'';g=/أنث|F|ف/.test(g)?'أنثى':g?'ذكر':'';let bd=C.b>=0?String(r[C.b]).trim():'';const m=bd.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);if(m)bd=m[3]+'-'+pad(m[2])+'-'+pad(m[1]);
+  out.push({code:C.code>=0?String(r[C.code]).trim():'',lname:ln,fname:f,gender:g,birth:bd,bplace:C.bp>=0?String(r[C.bp]).trim():'',phone:C.ph>=0?String(r[C.ph]).trim():'',num:C.num>=0&&/^\d+$/.test(String(r[C.num]).trim())?+r[C.num]:out.length+1})}
+ cn=cn||sn||fn.replace(/\.\w+$/,'');const lv=$('#impL').value.trim()||cn.replace(/[-_ ]*\d+$/,'');return{cls:cn,level:lv,rows:out}}
+function doImport(){const upd=$('#impR').checked;let n=0,u=0;for(const d of impData){let c=S.classes.find(x=>x.name===d.cls);if(!c){c={id:uid(),name:d.cls,level:d.level};S.classes.push(c)}else if(d.level&&!c.level)c.level=d.level;
+  for(const r of d.rows){const ex=upd&&r.code?S.students.find(s=>s.code===r.code):null;if(ex){Object.assign(ex,{...r,phone:r.phone||ex.phone,cls:c.id});u++}else{S.students.push({id:uid(),...r,cls:c.id});n++}}}
+ save();impData=null;toast(`تم استيراد ${n} تلميذ(ة)${u?' وتحديث '+u:''}`);stTab='classes';route()}
+function printClassList(cid){const L=byClass(cid);printHTML(docHead()+`<h1>لائحة تلاميذ القسم: ${esc(cName(cid))}</h1><table><tr><th>ر.ت</th><th>رمز مسار</th><th>الاسم الكامل</th><th>النوع</th><th>تاريخ الازدياد</th><th>ملاحظات</th></tr>${L.map((s,i)=>`<tr><td>${s.num||i+1}</td><td>${esc(s.code||'')}</td><td>${esc(sName(s))}</td><td>${esc(s.gender||'')}</td><td>${fmtD(s.birth)}</td><td></td></tr>`).join('')}</table>`,'لائحة '+cName(cid))}
+
+/* المكتبة: تبويبان */
+let libTab='books';VIEWS.library=el=>{el.innerHTML=`<div class="tabs"><button class="${libTab==='books'?'on':''}" onclick="libTab='books';route()">الكتب</button><button class="${libTab==='loans'?'on':''}" onclick="libTab='loans';route()">الإعارة</button></div><div class="modwrap"></div>`;renderMod(libTab,el.querySelector('.modwrap'))};
+/* ===== جداول الحصص ===== */
+let ttTab='time',ttView={type:'class',id:''},ttSel=null,ttConsT='',ttConsC='';
+const PCOL=['#cfe8ff','#d9f5d0','#ffe3c2','#f5d0f0','#fff2b3','#d0f0ef','#e2d8ff','#ffd6d6','#e9f2c9','#d6e4f0','#f8dfc8','#dff0e0'];
+const DEF_SUBJ={'الثانوي الإعدادي':[['اللغة العربية','عربية','2+2+2',''],['اللغة الفرنسية','فرنسية','2+2+1+1',''],['اللغة الإنجليزية','إنجليزية','1+1',''],['الرياضيات','رياضيات','2+2+1',''],['علوم الحياة والأرض','ع.ح.أ','2+1','lab'],['الفيزياء والكيمياء','فيزياء','2','lab'],['الاجتماعيات','اجتماعيات','2+1',''],['التربية الإسلامية','إسلامية','1+1',''],['المعلوميات','معلوميات','1','info'],['التكنولوجيا','تكنولوجيا','1','tech'],['التربية البدنية','بدنية','2','eps'],['التربية التشكيلية','تشكيلية','1','art'],['التربية الموسيقية','موسيقى','1','art']],
+ 'الثانوي التأهيلي':[['اللغة العربية','عربية','2+2',''],['اللغة الفرنسية','فرنسية','2+2',''],['اللغة الإنجليزية','إنجليزية','2+1',''],['الرياضيات','رياضيات','2+2+1',''],['علوم الحياة والأرض','ع.ح.أ','2+1','lab'],['الفيزياء والكيمياء','فيزياء','2+1','lab'],['الاجتماعيات','اجتماعيات','2',''],['التربية الإسلامية','إسلامية','2',''],['الفلسفة','فلسفة','2',''],['المعلوميات','معلوميات','2','info'],['التربية البدنية','بدنية','2','eps']]};
+const patHours=p=>String(p||'').split('+').map(x=>parseInt(x)||0).filter(Boolean);
+const P_=()=>S.tt.periods;
+function buildLessons(){const L=[];for(const c of S.classes){const cur=S.curriculum[c.level]||{};for(const sid in cur){if(!sub(sid))continue;patHours(cur[sid]).forEach((d,j)=>L.push({id:c.id+'|'+sid+'|'+j,cls:c.id,sub:sid,tch:(S.assign[c.id]||{})[sid]||'',dur:d}))}}return L}
+function tLoad(){const m={};buildLessons().forEach(l=>{if(l.tch)m[l.tch]=(m[l.tch]||0)+l.dur});return m}
+
+VIEWS.tt=el=>{const T=[['time','⏰ الزمن'],['subjects','📘 المواد والحصص'],['rooms','🏫 القاعات'],['assign','👥 الإسناد'],['cons','⛔ القيود'],['gen','⚙️ التوليد'],['view','🗓️ العرض والتعديل']];
+ el.innerHTML=`<div class="tabs">${T.map(t=>`<button class="${ttTab===t[0]?'on':''}" onclick="ttTab='${t[0]}';ttSel=null;route()">${t[1]}</button>`).join('')}</div><div id="ttb"></div>`;({time:ttTime,subjects:ttSubj,rooms:ttRooms,assign:ttAssign,cons:ttCons,gen:ttGen,view:ttViewF})[ttTab]($('#ttb'))};
+
+function ttTime(b){const P=P_();b.innerHTML=`<div class="card"><h3>⏰ الحصص الزمنية</h3><p class="mut">حدّد توقيت كل حصة والفترة (صباحية/مسائية). الكتل (حصتان متتاليتان) لا تتجاوز الفترة الواحدة.</p>
+ <div class="scroll"><table class="tbl"><tr><th>#</th><th>البداية</th><th>النهاية</th><th>الفترة</th><th></th></tr>${P.map((p,i)=>`<tr><td>${i+1}</td><td><input type="time" value="${p[0]}" onchange="S.tt.periods[${i}][0]=this.value;save()"></td><td><input type="time" value="${p[1]}" onchange="S.tt.periods[${i}][1]=this.value;save()"></td><td><select onchange="S.tt.periods[${i}][2]=this.value;save()"><option value="m" ${p[2]==='m'?'selected':''}>صباحية</option><option value="a" ${p[2]==='a'?'selected':''}>مسائية</option></select></td><td><button class="btn sm w" onclick="delPeriod(${i})">🗑</button></td></tr>`).join('')}</table></div>
+ <button class="btn s" onclick="S.tt.periods.push(['18:00','19:00','a']);S.tt.open.forEach(r=>r.push(1));save();route()">＋ حصة</button></div>
+ <div class="card"><h3>📆 الحصص المفتوحة في الأسبوع</h3><p class="mut">اضغط على خانة لإغلاقها لجميع الأقسام (مثلا: زوال الأربعاء أو السبت).</p>${gridPick(S.tt.open.flatMap((r,d)=>r.map((v,p)=>v?null:d+'-'+p)).filter(Boolean),'togOpen',true)}</div>`}
+window.delPeriod=i=>ask('حذف هذه الحصة الزمنية؟',()=>{S.tt.periods.splice(i,1);S.tt.open.forEach(r=>r.splice(i,1));S.tt.place={};save();route()},'حذف');
+window.togOpen=(d,p)=>{S.tt.open[d][p]=S.tt.open[d][p]?0:1;save();route()};
+function gridPick(off,fn,global){const P=P_(),set=new Set(off);return`<div class="scroll"><table class="ttg"><tr><th class="day"></th>${P.map(p=>`<th>${p[0]}<br><small>${p[1]}</small></th>`).join('')}</tr>${DAYS.map((d,di)=>`<tr><th>${d}</th>${P.map((p,pi)=>{const closed=!global&&!S.tt.open[di]?.[pi];return closed?'<td class="x"></td>':`<td class="ttc ${set.has(di+'-'+pi)?'off':''}" onclick="${fn}(${di},${pi})">${set.has(di+'-'+pi)?'✖':''}</td>`}).join('')}</tr>`).join('')}</table></div>`}
+
+function ttSubj(b){const L=levels();b.innerHTML=`<div class="card"><div class="row sb"><h3 style="margin:0">📘 المواد الدراسية</h3><div class="row"><button class="btn s" onclick="defSubjects()">إضافة المواد الافتراضية (${esc(S.settings.cycle)})</button><button class="btn" onclick="editSubj()">＋ مادة</button></div></div>
+ <div class="scroll" style="margin-top:10px"><table class="tbl stack"><thead><tr><th>المادة</th><th>الاختصار</th><th>القاعة المطلوبة</th><th>الفترة المفضلة</th><th>اللون</th></tr></thead><tbody>${S.subjects.map(s=>`<tr class="clk" onclick="editSubj('${s.id}')"><td><b>${esc(s.name)}</b></td><td>${esc(s.short||'')}</td><td>${RT[s.rt||'']}</td><td>${{any:'بدون',m:'صباحا',a:'مساء'}[s.half||'any']}</td><td><span class="tag" style="background:${s.color}">&nbsp;&nbsp;&nbsp;</span></td></tr>`).join('')}</tbody></table></div></div>
+ <div class="card"><h3>📊 الغلاف الزمني لكل مستوى</h3><p class="mut">اكتب توزيع الحصص لكل مادة بصيغة الكتل، مثلا <b>2+2+1</b> = حصتان من ساعتين وحصة من ساعة. اترك الخانة فارغة إن لم تُدرَّس المادة في المستوى.</p>
+ ${L.length?`<div class="scroll"><table class="tbl"><tr><th>المادة</th>${L.map(l=>`<th>${esc(l)}</th>`).join('')}</tr>${S.subjects.map(s=>`<tr><td><b>${esc(s.name)}</b></td>${L.map(l=>`<td><input style="min-width:70px" dir="ltr" value="${esc((S.curriculum[l]||{})[s.id]||'')}" onchange="setCur('${esc(l)}','${s.id}',this.value)"></td>`).join('')}</tr>`).join('')}
+ <tr><th>المجموع</th>${L.map(l=>`<th>${Object.values(S.curriculum[l]||{}).reduce((n,p)=>n+patHours(p).reduce((a,b)=>a+b,0),0)} س</th>`).join('')}</tr></table></div><button class="btn s" style="margin-top:10px" onclick="fillCur()">تعبئة جميع المستويات بالتوزيع الافتراضي للمواد</button>`:'<p class="mut">أضف الأقسام ومستوياتها أولا (صفحة التلاميذ والأقسام).</p>'}</div>`}
+window.setCur=(l,s,v)=>{(S.curriculum[l]=S.curriculum[l]||{});v=v.replace(/\s/g,'');if(v)S.curriculum[l][s]=v;else delete S.curriculum[l][s];save();route()};
+window.defSubjects=()=>{const D=DEF_SUBJ[S.settings.cycle]||DEF_SUBJ['الثانوي الإعدادي'];D.forEach((x,i)=>{if(!S.subjects.find(s=>s.name===x[0]))S.subjects.push({id:uid(),name:x[0],short:x[1],def:x[2],rt:x[3],half:x[3]==='eps'?'any':'any',color:PCOL[i%PCOL.length]})});save();route();toast('أضيفت المواد — عدّل الغلاف الزمني حسب المذكرات الوزارية')};
+window.fillCur=()=>{levels().forEach(l=>{S.curriculum[l]=S.curriculum[l]||{};S.subjects.forEach(s=>{if(s.def&&!S.curriculum[l][s.id])S.curriculum[l][s.id]=s.def})});save();route()};
+function editSubj(id){const s=id?sub(id):{color:PCOL[S.subjects.length%PCOL.length]};modal(`<h2>${id?'تعديل المادة':'مادة جديدة'}</h2><div class="fg"><label class="f">اسم المادة<input id="sn" value="${esc(s.name||'')}"></label><label class="f">الاختصار<input id="ss" value="${esc(s.short||'')}"></label>
+ <label class="f">القاعة المطلوبة<select id="sr">${Object.entries(RT).map(([k,v])=>`<option value="${k}" ${k===(s.rt||'')?'selected':''}>${v}</option>`).join('')}</select></label><label class="f">الفترة المفضلة<select id="sh">${[['any','بدون تفضيل'],['m','صباحا'],['a','مساء']].map(([k,v])=>`<option value="${k}" ${k===(s.half||'any')?'selected':''}>${v}</option>`).join('')}</select></label>
+ <label class="f">التوزيع الافتراضي<input id="sd" dir="ltr" value="${esc(s.def||'')}" placeholder="2+1"></label><label class="f">اللون<input id="sc" type="color" value="${s.color&&s.color.length===7?s.color:'#cfe8ff'}"></label></div>
+ <div class="row"><button class="btn" id="svj">حفظ</button>${id?'<button class="btn r" id="dlj">حذف</button>':''}<button class="btn w" onclick="closeModal()">إلغاء</button></div>`);
+ $('#svj').onclick=()=>{const o={name:$('#sn').value.trim(),short:$('#ss').value.trim(),rt:$('#sr').value,half:$('#sh').value,def:$('#sd').value.trim(),color:$('#sc').value};if(!o.name)return;if(id)Object.assign(s,o);else S.subjects.push({id:uid(),...o});save();closeModal();route()};
+ if(id)$('#dlj').onclick=()=>ask('حذف المادة؟',()=>{S.subjects=S.subjects.filter(x=>x.id!==id);save();route()},'حذف')}
+
+function ttRooms(b){b.innerHTML=`<div class="card"><div class="row sb"><h3 style="margin:0">🏫 القاعات</h3><div class="row"><button class="btn s" onclick="bulkRooms()">إضافة عدة قاعات</button><button class="btn" onclick="editRoom()">＋ قاعة</button></div></div>
+ <p class="mut">المواد التي تتطلب قاعة خاصة (مختبر، إعلاميات، ملعب…) تُوزع على القاعات من نفس النوع دون تداخل. القاعات العادية تُستعمل إن لم يكن للقسم قاعة قارة.</p>
+ <div class="grid">${S.rooms.map(r=>`<div class="sess" style="cursor:pointer" onclick="editRoom('${r.id}')"><b>${esc(r.name)}</b><span class="tag ${r.type?'b':'gr'}" style="margin-inline-start:auto">${RT[r.type||'']}</span></div>`).join('')||'<div class="empty">لا قاعات بعد</div>'}</div></div>`}
+function editRoom(id){const r=id?S.rooms.find(x=>x.id===id):{};modal(`<h2>القاعة</h2><label class="f">الاسم<input id="rn" value="${esc(r.name||'')}"></label><label class="f">النوع<select id="rt">${Object.entries(RT).map(([k,v])=>`<option value="${k}" ${k===(r.type||'')?'selected':''}>${v}</option>`).join('')}</select></label>
+ <div class="row"><button class="btn" id="svr">حفظ</button>${id?'<button class="btn r" id="dlr">حذف</button>':''}<button class="btn w" onclick="closeModal()">إلغاء</button></div>`);
+ $('#svr').onclick=()=>{const o={name:$('#rn').value.trim(),type:$('#rt').value};if(!o.name)return;if(id)Object.assign(r,o);else S.rooms.push({id:uid(),...o});save();closeModal();route()};
+ if(id)$('#dlr').onclick=()=>{S.rooms=S.rooms.filter(x=>x.id!==id);save();closeModal();route()}}
+window.bulkRooms=()=>{modal(`<h2>إضافة عدة قاعات</h2><div class="fg"><label class="f">العدد<input id="bn" type="number" value="10"></label><label class="f">البادئة<input id="bp" value="قاعة "></label><label class="f">النوع<select id="bt">${Object.entries(RT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label></div><button class="btn" id="bb">إضافة</button>`);
+ $('#bb').onclick=()=>{const n=+$('#bn').value,p=$('#bp').value,t=$('#bt').value,k=S.rooms.filter(r=>r.type===t).length;for(let i=1;i<=n;i++)S.rooms.push({id:uid(),name:p+(k+i),type:t});save();closeModal();route()}};
+
+function ttAssign(b){const ld=tLoad(),T=teachers();b.innerHTML=`<div class="card"><div class="row sb"><h3 style="margin:0">👥 إسناد الأقسام للأساتذة</h3><button class="btn s" onclick="autoAssign()">⚡ إسناد تلقائي متوازن</button></div><p class="mut">لكل قسم: اختر أستاذ(ة) كل مادة. يقترح الإسناد التلقائي توزيعا يحترم التخصص والحصة الأسبوعية القصوى، ويحافظ على الإسنادات الحالية.</p></div>
+ <div class="card"><h3>⚖️ الحصص الأسبوعية للأساتذة</h3>${T.map(t=>{const h=ld[t.id]||0,m=+t.maxWeek||24;return`<div class="hb"><span>${esc(t.name)}</span><div class="bar"><i style="width:${Math.min(100,h/m*100)}%;background:${h>m?'var(--red)':'var(--g2)'}"></i></div><b>${h}/${m}</b></div>`}).join('')||'<p class="mut">أضف الأساتذة في صفحة الموظفين (مع المادة).</p>'}</div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))">${sortedClasses().map(c=>{const cur=S.curriculum[c.level]||{};const ss=Object.keys(cur).filter(sub);return`<div class="card" style="margin:0"><h3>${esc(c.name)} <span class="tag">${esc(c.level||'')}</span></h3>${ss.length?ss.map(sid=>{const s=sub(sid),cand=T.filter(t=>!t.subject||t.subject===s.name),v=(S.assign[c.id]||{})[sid]||'';return`<div class="row" style="flex-wrap:nowrap;margin-bottom:6px"><span style="width:110px;font-size:13px;font-weight:700">${esc(s.short||s.name)} <small class="mut">${patHours(cur[sid]).reduce((a,b)=>a+b,0)}س</small></span><select onchange="setAsg('${c.id}','${sid}',this.value)" style="${v?'':'border-color:var(--org)'}"><option value="">— غير مسند —</option>${cand.map(t=>`<option value="${t.id}" ${t.id===v?'selected':''}>${esc(t.name)} (${ld[t.id]||0})</option>`).join('')}</select></div>`}).join(''):'<p class="mut">لا مواد لهذا المستوى — حدد الغلاف الزمني.</p>'}</div>`}).join('')}</div>`}
+window.setAsg=(c,s,v)=>{(S.assign[c]=S.assign[c]||{})[s]=v;save();route()};
+window.autoAssign=()=>{const ld=tLoad(),T=teachers();let n=0;for(const s of S.subjects){const cand=T.filter(t=>t.subject===s.name);if(!cand.length)continue;
+  const cl=sortedClasses().sort((a,b)=>String(a.level).localeCompare(String(b.level),'ar'));for(const c of cl){const p=(S.curriculum[c.level]||{})[s.id];if(!p||(S.assign[c.id]||{})[s.id])continue;const h=patHours(p).reduce((a,b)=>a+b,0);
+   const sameLvl=t=>cl.some(x=>x.level===c.level&&(S.assign[x.id]||{})[s.id]===t.id)?-3:0;const best=cand.filter(t=>(ld[t.id]||0)+h<=(+t.maxWeek||24)).sort((a,b)=>(ld[a.id]||0)+sameLvl(a)-(ld[b.id]||0)-sameLvl(b))[0];
+   if(best){(S.assign[c.id]=S.assign[c.id]||{})[s.id]=best.id;ld[best.id]=(ld[best.id]||0)+h;n++}}}save();route();toast(`تم إسناد ${n} مادة/قسم`)};
+
+function ttCons(b){const T=teachers().sort((a,b)=>a.name.localeCompare(b.name,'ar'));if(!ttConsT&&T[0])ttConsT=T[0].id;const tc=S.tt.tcons[ttConsT]||{off:[]},o=S.tt.opts;const C=sortedClasses();if(!ttConsC&&C[0])ttConsC=C[0].id;const cc=S.tt.ccons[ttConsC]||{off:[]};
+ b.innerHTML=`<div class="card"><h3>⚙️ قيود عامة</h3><div class="fg"><label class="f">أقصى عدد ساعات للقسم في اليوم<input type="number" value="${o.classMaxDay}" onchange="S.tt.opts.classMaxDay=+this.value;save()"></label><label class="f">أقصى عدد ساعات للأستاذ في اليوم (افتراضي)<input type="number" value="${o.teacherMaxDay}" onchange="S.tt.opts.teacherMaxDay=+this.value;save()"></label>
+ <label class="f">صرامة منع تكرار المادة في نفس اليوم<select onchange="S.tt.opts.sameDay=+this.value;save()">${[[10,'منخفضة'],[40,'عالية'],[150,'صارمة جدا']].map(([v,l])=>`<option value="${v}" ${o.sameDay==v?'selected':''}>${l}</option>`).join('')}</select></label><label class="f">مدة البحث (ثوان)<input type="number" value="${o.timeLimit}" onchange="S.tt.opts.timeLimit=+this.value;save()"></label></div>
+ <p class="mut">قيود مدمجة دائما: لا تداخل للقسم أو الأستاذ أو القاعة، الكتل لا تتجاوز الفترة، احترام القاعات المتخصصة، وتقليص الفراغات وأنصاف الأيام لدى الأساتذة.</p></div>
+ <div class="card"><h3>👨‍🏫 قيود الأساتذة (الحصص غير المتاحة / نصف اليوم الحر)</h3><select onchange="ttConsT=this.value;route()">${T.map(t=>`<option value="${t.id}" ${t.id===ttConsT?'selected':''}>${esc(t.name)} — ${esc(t.subject||'')} (${(S.tt.tcons[t.id]?.off||[]).length})</option>`).join('')}</select>
+ ${ttConsT?`<div class="fg" style="margin-top:10px"><label class="f">أقصى ساعات في اليوم<input type="number" value="${tc.maxDay||''}" placeholder="${o.teacherMaxDay}" onchange="tCons().maxDay=+this.value||0;save()"></label><label class="chk"><input type="checkbox" ${tc.oneHalf?'checked':''} onchange="tCons().oneHalf=this.checked;save()"> تفادي العمل صباحا ومساء في نفس اليوم</label></div>
+ <div class="row" style="margin:6px 0">${DAYS.map((d,i)=>`<button class="btn sm w" onclick="halfOff(${i},'m')">${d} ص</button><button class="btn sm w" onclick="halfOff(${i},'a')">${d} م</button>`).join('')}</div>${gridPick(tc.off||[],'togT')}`:'<p class="mut">لا أساتذة.</p>'}</div>
+ <div class="card"><h3>🏫 قيود الأقسام</h3><select onchange="ttConsC=this.value;route()">${C.map(c=>`<option value="${c.id}" ${c.id===ttConsC?'selected':''}>${esc(c.name)}</option>`).join('')}</select><div style="margin-top:10px">${ttConsC?gridPick(cc.off||[],'togC'):''}</div><button class="btn sm s" onclick="copyCCons()">تطبيق قيود هذا القسم على جميع أقسام نفس المستوى</button></div>`}
+window.tCons=()=>S.tt.tcons[ttConsT]=S.tt.tcons[ttConsT]||{off:[]};
+window.togT=(d,p)=>{const c=tCons(),k=d+'-'+p;c.off=c.off.includes(k)?c.off.filter(x=>x!==k):[...c.off,k];save();route()};
+window.halfOff=(d,h)=>{const c=tCons();const ks=P_().map((p,i)=>p[2]===h?d+'-'+i:null).filter(Boolean);const all=ks.every(k=>c.off.includes(k));c.off=all?c.off.filter(k=>!ks.includes(k)):[...new Set([...c.off,...ks])];save();route()};
+window.togC=(d,p)=>{const c=S.tt.ccons[ttConsC]=S.tt.ccons[ttConsC]||{off:[]},k=d+'-'+p;c.off=c.off.includes(k)?c.off.filter(x=>x!==k):[...c.off,k];save();route()};
+window.copyCCons=()=>{const c=cls(ttConsC),off=(S.tt.ccons[ttConsC]||{off:[]}).off;S.classes.filter(x=>x.level===c.level).forEach(x=>S.tt.ccons[x.id]={off:[...off]});save();toast('تم التطبيق')};
+
+/* --- التشخيص والتوليد --- */
+function diagnose(){const L=buildLessons(),P=P_(),W=[],E=[];const openN=S.tt.open.flat().filter(Boolean).length;
+ if(!S.subjects.length)E.push('لا توجد مواد دراسية.');if(!L.length)E.push('لا توجد حصص: حدّد الغلاف الزمني للمستويات.');
+ const noT=L.filter(l=>!l.tch);if(noT.length)W.push(`${noT.length} حصة بدون أستاذ مسند (ستُبرمج بدون أستاذ).`);
+ for(const c of S.classes){const h=L.filter(l=>l.cls===c.id).reduce((n,l)=>n+l.dur,0),av=openN-(S.tt.ccons[c.id]?.off||[]).length;if(h>av)E.push(`القسم ${c.name}: ${h} ساعة تتجاوز ${av} حصة متاحة.`)}
+ const ld=tLoad();for(const t of teachers()){const h=ld[t.id]||0;if(!h)continue;const av=openN-(S.tt.tcons[t.id]?.off||[]).length;if(h>av)E.push(`الأستاذ(ة) ${t.name}: ${h} ساعة تتجاوز ${av} حصة متاحة.`);else if(h>av*0.8)W.push(`الأستاذ(ة) ${t.name}: قيود كثيرة (${h} ساعة من ${av} متاحة).`)}
+ const need={};L.forEach(l=>{const r=sub(l.sub)?.rt||'';if(r)need[r]=(need[r]||0)+l.dur});for(const r in need){const n=S.rooms.filter(x=>(x.type||'')===r).length;if(!n)W.push(`لا توجد «${RT[r]}»: ستُبرمج حصصها دون اعتبار القاعة.`);else if(need[r]>n*openN)E.push(`«${RT[r]}»: ${need[r]} ساعة تتجاوز طاقة ${n} قاعة.`)}
+ return{E,W,L}}
+function ttGen(b){const{E,W,L}=diagnose();const pl=Object.keys(S.tt.place).length;
+ b.innerHTML=`<div class="card"><h3>⚙️ توليد جداول الحصص</h3><p>عدد الحصص المطلوب برمجتها: <b>${L.length}</b> (${L.reduce((n,l)=>n+l.dur,0)} ساعة) — ${S.classes.length} قسم — ${teachers().length} أستاذ(ة) — ${S.rooms.length} قاعة.</p>
+ ${E.map(e=>`<div class="sess" style="border-color:var(--red)">⛔ ${esc(e)}</div>`).join('')}${W.map(e=>`<div class="sess" style="border-color:var(--org)">⚠️ ${esc(e)}</div>`).join('')}${!E.length&&!W.length?'<div class="sess now">✅ المعطيات سليمة وجاهزة للتوليد.</div>':''}
+ <div class="row" style="margin-top:12px"><button class="btn" id="genB" ${L.length?'':'disabled'}>🚀 توليد الجداول</button><label class="chk"><input type="checkbox" id="keepL" checked> الحفاظ على الحصص المثبتة 🔒</label>${pl?`<button class="btn w" onclick="ask('مسح جميع الجداول الحالية؟',()=>{S.tt.place={};S.tt.locked={};save();route()},'مسح')">مسح الجداول</button>`:''}</div>
+ <div id="genP" style="margin-top:14px"></div></div>${pl?ttQuality():''}`;
+ $('#genB').onclick=()=>runGen($('#keepL').checked)}
+function solverCfg(keep){const L=buildLessons();return{days:DAYS,periods:P_().map(p=>({s:p[0],h:p[2]})),open:S.tt.open.map(r=>r.map(Boolean)),
+ subjects:Object.fromEntries(S.subjects.map(s=>[s.id,{rt:s.rt||'',half:s.half||'any'}])),classes:S.classes.map(c=>({id:c.id,off:S.tt.ccons[c.id]?.off||[],room:c.room||''})),
+ teachers:teachers().map(t=>({id:t.id,off:S.tt.tcons[t.id]?.off||[],maxDay:S.tt.tcons[t.id]?.maxDay||0,oneHalf:!!S.tt.tcons[t.id]?.oneHalf})),rooms:S.rooms.map(r=>({id:r.id,type:r.type||''})),
+ lessons:L.map(l=>({...l,fixed:keep&&S.tt.locked[l.id]&&S.tt.place[l.id]?S.tt.place[l.id]:null})),opts:{...S.tt.opts,timeLimit:(S.tt.opts.timeLimit||25)*1000},seed:Date.now()%100000}}
+function runGen(keep){const g=TTSolver(solverCfg(keep)).run();$('#genB').disabled=true;$('#genP').innerHTML=`<div class="prog"><i id="pgI"></i></div><p id="pgT" class="mut">جارٍ البحث عن أفضل توزيع…</p>`;
+ const step=()=>{const t0=performance.now();let r;while(performance.now()-t0<60){r=g.next();if(r.done)break}
+  if(r.done){const res=r.value;S.tt.place=res.place;Object.keys(S.tt.locked).forEach(k=>{if(!res.place[k])delete S.tt.locked[k]});S.tt.genAt=new Date().toLocaleString('ar-MA');S.tt.lastUn=res.unplaced;save();
+   toast(res.unplaced.length?`اكتمل التوليد — ${res.unplaced.length} حصة تعذرت برمجتها`:'✅ اكتمل التوليد: جميع الحصص مبرمجة');ttTab='view';route();return}
+  const v=r.value;$('#pgI').style.width=(v.frac*100)+'%';$('#pgT').textContent=`${v.phase} — محاولة ${v.tries} — حصص غير مبرمجة: ${v.unplaced} — مؤشر الجودة: ${Math.round(v.penalty)}`;setTimeout(step,0)};setTimeout(step,30)}
+function ttQuality(){const L=buildLessons(),pl=S.tt.place,un=L.filter(l=>!pl[l.id]);const T=teachers().filter(t=>L.some(l=>l.tch===t.id));const P=P_();
+ const rows=T.map(t=>{const my=L.filter(l=>l.tch===t.id&&pl[l.id]);let halves=new Set(),gaps=0;const occ={};my.forEach(l=>{const q=pl[l.id];for(let k=0;k<l.dur;k++)occ[q.d+'-'+(q.p+k)]=1;halves.add(q.d+P[q.p][2])});
+  for(let d=0;d<6;d++)for(const h of['m','a']){const ps=P.map((p,i)=>p[2]===h&&occ[d+'-'+i]?i:-1).filter(i=>i>=0);if(ps.length>1)for(let i=ps[0];i<=ps[ps.length-1];i++)if(P[i][2]===h&&!occ[d+'-'+i])gaps++}
+  return[t.name,my.reduce((n,l)=>n+l.dur,0),halves.size,gaps]});
+ return`<div class="card"><h3>📋 جودة الجداول الحالية ${S.tt.genAt?'<span class="mut">('+esc(S.tt.genAt)+')</span>':''}</h3>${un.length?`<div class="sess" style="border-color:var(--red)">⛔ ${un.length} حصة غير مبرمجة: ${un.slice(0,12).map(l=>esc(cName(l.cls)+' / '+(sub(l.sub)?.short||''))).join('، ')} — يمكنك برمجتها يدويا من «العرض والتعديل» أو تخفيف القيود.</div>`:'<div class="sess now">✅ جميع الحصص مبرمجة</div>'}
+ <div class="scroll"><table class="tbl stack"><thead><tr><th>الأستاذ(ة)</th><th>الساعات</th><th>أنصاف الأيام</th><th>الفراغات</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]?'<span class="tag o">'+r[3]+'</span>':'0'}</td></tr>`).join('')}</tbody></table></div></div>`}
+
+/* --- العرض والتعديل اليدوي --- */
+function occMap(){const L=buildLessons(),pl=S.tt.place,o={c:{},t:{},r:{}},by={};L.forEach(l=>{by[l.id]=l;const q=pl[l.id];if(!q)return;for(let k=0;k<l.dur;k++){const key=q.d+'-'+(q.p+k);(o.c[l.cls]=o.c[l.cls]||{})[key]=l.id;if(l.tch)(o.t[l.tch]=o.t[l.tch]||{})[key]=l.id;if(q.r)(o.r[q.r]=o.r[q.r]||{})[key]=l.id}});return{o,by,L}}
+function conflictsAt(M,lid,d,p,ignore=[]){const l=M.by[lid],P=P_(),cf=new Set(),why=[];if(p+l.dur>P.length)return{bad:'تتجاوز نهاية اليوم'};
+ for(let k=0;k<l.dur;k++){const q=p+k,key=d+'-'+q;if(P[q][2]!==P[p][2])return{bad:'الكتلة تتجاوز الفترة'};if(!S.tt.open[d][q])return{bad:'حصة مغلقة'};
+  if((S.tt.ccons[l.cls]?.off||[]).includes(key))return{bad:'القسم غير متاح'};if(l.tch&&(S.tt.tcons[l.tch]?.off||[]).includes(key))why.push('الأستاذ(ة) غير متاح(ة) في هذا الوقت');
+  const a=M.o.c[l.cls]?.[key];if(a&&a!==lid&&!ignore.includes(a))cf.add(a);const b=l.tch&&M.o.t[l.tch]?.[key];if(b&&b!==lid&&!ignore.includes(b)){cf.add(b);why.push('الأستاذ(ة) لديه حصة أخرى')}}
+ return{cf:[...cf],why}}
+function pickRoom(M,lid,d,p,ignore=[]){const l=M.by[lid],rt=sub(l.sub)?.rt||'';const c=cls(l.cls);if(!rt&&c?.room)return c.room;const rs=S.rooms.filter(r=>(r.type||'')===rt);if(!rs.length)return null;
+ for(const r of rs){let ok=true;for(let k=0;k<l.dur;k++){const v=M.o.r[r.id]?.[d+'-'+(p+k)];if(v&&v!==lid&&!ignore.includes(v))ok=false}if(ok)return r.id}return false}
+function ttViewF(b){const T=ttView.type;const ents=T==='class'?sortedClasses().map(c=>[c.id,c.name]):T==='teacher'?teachers().sort((a,b)=>a.name.localeCompare(b.name,'ar')).map(t=>[t.id,t.name]):S.rooms.map(r=>[r.id,r.name]);
+ if(!ents.find(e=>e[0]===ttView.id))ttView.id=ents[0]?.[0]||'';const M=occMap();
+ const un=T==='class'?M.L.filter(l=>l.cls===ttView.id&&!S.tt.place[l.id]):T==='teacher'?M.L.filter(l=>l.tch===ttView.id&&!S.tt.place[l.id]):[];
+ b.innerHTML=`<div class="card"><div class="row"><select style="width:auto" onchange="ttView.type=this.value;ttView.id='';ttSel=null;route()">${[['class','جدول القسم'],['teacher','جدول الأستاذ(ة)'],['room','جدول القاعة']].map(([k,v])=>`<option value="${k}" ${k===T?'selected':''}>${v}</option>`).join('')}</select>
+ <select style="width:auto;flex:1" onchange="ttView.id=this.value;ttSel=null;route()">${ents.map(e=>`<option value="${e[0]}" ${e[0]===ttView.id?'selected':''}>${esc(e[1])}</option>`).join('')}</select>
+ <button class="btn sm w" onclick="ttNav(-1)">→</button><button class="btn sm w" onclick="ttNav(1)">←</button><button class="btn sm s" onclick="printTT('${T}',['${ttView.id}'])">🖨 طباعة</button><button class="btn sm s" onclick="printTT('${T}')">🖨 الكل</button><button class="btn sm w" onclick="expTT()">⬇ Excel</button></div>
+ <p class="mut" style="margin:8px 0">${ttSel?'📍 اختر خانة لنقل الحصة إليها، أو حصة من نفس المدة للتبادل.':'اضغط على حصة لتحديدها ثم على خانة أخرى لنقلها أو تبادلها.'}</p>
+ ${ttSel?`<div class="row" style="margin-bottom:8px"><span class="tag o">محدد: ${esc(lessonLbl(M.by[ttSel]))}</span><button class="btn sm s" onclick="togLock()">${S.tt.locked[ttSel]?'🔓 إلغاء التثبيت':'🔒 تثبيت'}</button><button class="btn sm w" onclick="unplace()">إزالة من الجدول</button><button class="btn sm w" onclick="ttSel=null;route()">✖ إلغاء التحديد</button></div>`:''}
+ ${un.length?`<div class="row" style="margin-bottom:8px"><b class="mut">غير مبرمجة:</b>${un.map(l=>`<button class="btn sm ${ttSel===l.id?'o':'w'}" onclick="ttSel='${l.id}';route()">${esc(lessonLbl(l))} (${l.dur}س)</button>`).join('')}</div>`:''}
+ <div class="scroll">${ttGrid(T,ttView.id,M,true)}</div></div>`}
+window.ttNav=k=>{const s=$('#ttb select:nth-of-type(2)');if(!s)return;const i=s.selectedIndex+k;if(i>=0&&i<s.options.length){ttView.id=s.options[i].value;ttSel=null;route()}};
+function lessonLbl(l){if(!l)return'';const s=sub(l.sub);return(s?.short||s?.name||'')+' — '+cName(l.cls)}
+function ttGrid(T,id,M,edit){const P=P_(),occ=(T==='class'?M.o.c:T==='teacher'?M.o.t:M.o.r)[id]||{};
+ let h=`<table class="ttg"><tr><th class="day"></th>${P.map((p,i)=>`<th ${i>0&&P[i-1][2]!==p[2]?'style="border-inline-start:4px solid var(--gold)"':''}>${p[0]}<br><small>${p[1]}</small></th>`).join('')}</tr>`;
+ DAYS.forEach((d,di)=>{h+=`<tr><th>${d}</th>`;for(let pi=0;pi<P.length;pi++){const lid=occ[di+'-'+pi];if(lid){const l=M.by[lid],q=S.tt.place[lid],s=sub(l.sub);if(q.p!==pi&&q.d===di)continue;
+   const sp=Math.min(l.dur,P.length-pi);const info=T==='class'?[s?.name,stf(l.tch)?.name,S.rooms.find(r=>r.id===q.r)?.name]:T==='teacher'?[s?.short||s?.name,cName(l.cls),S.rooms.find(r=>r.id===q.r)?.name]:[s?.short,cName(l.cls),stf(l.tch)?.name];
+   h+=`<td colspan="${sp}" class="ls ${ttSel===lid?'sel':''} ${S.tt.locked[lid]?'lock':''}" style="background:${s?.color||'#eee'}" ${edit?`onclick="ttClick(${di},${pi},'${lid}')"`:''}>${info.filter(Boolean).map((x,i)=>i?`<div style="font-weight:400;font-size:11px">${esc(x)}</div>`:`<div>${esc(x)}</div>`).join('')}</td>`;pi+=sp-1}
+  else h+=!S.tt.open[di][pi]?'<td class="x"></td>':`<td ${edit?`onclick="ttClick(${di},${pi})" style="cursor:pointer"`:''}></td>`}h+='</tr>'});return h+'</table>'}
+window.ttClick=(d,p,lid)=>{if(!ttSel){if(lid){ttSel=lid;route()}return}if(lid===ttSel){ttSel=null;route();return}
+ const M=occMap(),src=M.by[ttSel],q0=S.tt.place[ttSel];
+ if(lid){const dst=M.by[lid],q1=S.tt.place[lid];if(!q0){toast('اختر خانة فارغة لبرمجة الحصة');return}
+  if(dst.dur!==src.dur||dst.cls!==src.cls&&ttView.type==='class'){toast('التبادل ممكن فقط بين حصتين من نفس المدة');return}
+  const a=conflictsAt(M,ttSel,q1.d,q1.p,[lid]),b=conflictsAt(M,lid,q0.d,q0.p,[ttSel]);if(a.bad||b.bad||a.cf.length||b.cf.length){toast('تعذر التبادل: '+(a.bad||b.bad||[...a.why,...b.why][0]||'تعارض مع حصص أخرى'));return}
+  if(S.tt.locked[lid]||S.tt.locked[ttSel]){toast('إحدى الحصتين مثبتة 🔒');return}
+  const r1=pickRoom(M,ttSel,q1.d,q1.p,[lid]),r2=pickRoom(M,lid,q0.d,q0.p,[ttSel]);S.tt.place[ttSel]={d:q1.d,p:q1.p,r:r1||null};S.tt.place[lid]={d:q0.d,p:q0.p,r:r2||null};ttSel=null;save();route();toast('تم التبادل');return}
+ const c=conflictsAt(M,ttSel,d,p);if(c.bad){toast('غير ممكن: '+c.bad);return}if(c.cf.length){toast('تعارض: '+(c.why[0]||'القسم لديه حصة في هذا الوقت'));return}
+ const go=()=>{const r=pickRoom(M,ttSel,d,p);if(r===false){toast('لا توجد قاعة مناسبة شاغرة');return}S.tt.place[ttSel]={d,p,r:r||null};ttSel=null;save();route();toast('تم النقل')};
+ if(c.why.length)ask(c.why[0]+' — هل تريد النقل رغم ذلك؟',go,'نقل','o');else go()};
+window.togLock=()=>{if(S.tt.locked[ttSel])delete S.tt.locked[ttSel];else if(S.tt.place[ttSel])S.tt.locked[ttSel]=1;save();route()};
+window.unplace=()=>{delete S.tt.place[ttSel];delete S.tt.locked[ttSel];ttSel=null;save();route()};
+function printTT(T,ids){const M=occMap();if(!ids)ids=(T==='class'?sortedClasses().map(c=>c.id):T==='teacher'?teachers().map(t=>t.id):S.rooms.map(r=>r.id));
+ const nm=id=>T==='class'?'القسم: '+cName(id):T==='teacher'?'الأستاذ(ة): '+(stf(id)?.name||'')+' — '+(stf(id)?.subject||''):'القاعة: '+(S.rooms.find(r=>r.id===id)?.name||'');
+ printHTML(ids.map((id,i)=>`<div class="${i<ids.length-1?'pb':''}">${docHead()}<h1 style="margin:6px 0">جدول الحصص — ${esc(nm(id))}</h1>${ttGrid(T,id,M,false).replace(/class="ttg"/,'class="ttg" border="1"')}<div class="sg"><span>${T==='teacher'?'توقيع الأستاذ(ة)':''}</span><span>المدير(ة)</span></div></div>`).join(''),'جداول الحصص',true)}
+function expTT(){const M=occMap(),P=P_();const sheet=(T,ids,nm)=>{const rows=[];ids.forEach(id=>{rows.push([nm(id)]);rows.push(['',...P.map(p=>p[0]+'-'+p[1])]);const occ=(T==='class'?M.o.c:M.o.t)[id]||{};
+  DAYS.forEach((d,di)=>rows.push([d,...P.map((p,pi)=>{const l=M.by[occ[di+'-'+pi]];if(!l)return'';const s=sub(l.sub),q=S.tt.place[l.id];const r=S.rooms.find(x=>x.id===q.r)?.name||'';return T==='class'?(s?.name||'')+' / '+(stf(l.tch)?.name||'')+(r?' / '+r:''):(s?.short||'')+' / '+cName(l.cls)+(r?' / '+r:'')})]));rows.push([])});return rows};
+ exportXLSX('جداول الحصص',{'الأقسام':sheet('class',sortedClasses().map(c=>c.id),id=>'القسم '+cName(id)),'الأساتذة':sheet('teacher',teachers().map(t=>t.id),id=>stf(id)?.name)})}
+function teacherDay(tid,date){const d=dayIdx(date);if(d<0)return[];const M=occMap(),P=P_();return M.L.filter(l=>l.tch===tid&&S.tt.place[l.id]&&S.tt.place[l.id].d===d).map(l=>{const q=S.tt.place[l.id];return{l,p:q.p,from:P[q.p][0],to:P[q.p+l.dur-1][1],room:S.rooms.find(r=>r.id===q.r)?.name||''}}).sort((a,b)=>a.p-b.p)}
+/* ===== الغياب والمواظبة ===== */
+let abTab='take',abF={date:today(),cls:'',per:0,marks:{}},logF={from:'',to:'',cls:'',q:''};
+const perLbl=i=>{const p=P_()[i];return p?p[0]+'-'+p[1]:''};
+VIEWS.abs=el=>{el.innerHTML=`<div class="tabs">${[['take','✅ تسجيل الغياب'],['log','📒 سجل الغياب'],['notify','💬 إشعار الأسر'],['warn','⚠️ الإنذارات'],['late','⏰ التأخرات']].map(t=>`<button class="${abTab===t[0]?'on':''}" onclick="abTab='${t[0]}';route()">${t[1]}</button>`).join('')}</div><div id="abb"></div>`;
+ ({take:()=>takeAbs($('#abb'),'admin'),log:absLog,notify:absNotify,warn:absWarn,late:absLate})[abTab]($('#abb'))};
+function lessonAt(cid,date,pi){const d=dayIdx(date);if(d<0)return null;const M=occMap(),lid=M.o.c[cid]?.[d+'-'+pi];return lid?M.by[lid]:null}
+function takeAbs(b,who){const C=who==='admin'?sortedClasses():myClasses();if(!abF.cls&&C[0])abF.cls=C[0].id;const L=abF.cls?byClass(abF.cls):[];
+ const ex=S.absences.filter(a=>a.date===abF.date&&a.cls===abF.cls&&a.pIdx===abF.per);if(!abF._k||abF._k!==abF.date+abF.cls+abF.per){abF.marks={};ex.forEach(a=>abF.marks[a.student]=a.kind==='late'?2:1);abF._k=abF.date+abF.cls+abF.per}
+ const les=abF.cls?lessonAt(abF.cls,abF.date,abF.per):null;const nA=Object.values(abF.marks).filter(v=>v===1).length,nL=Object.values(abF.marks).filter(v=>v===2).length;
+ const sess=who!=='admin'?teacherDay(SES.tid,abF.date):[];
+ b.innerHTML=`${sess.length?`<div class="card"><h3>📌 حصصي لهذا اليوم</h3><div class="row">${sess.map(s=>`<button class="btn sm ${abF.cls===s.l.cls&&abF.per===s.p?'':'s'}" onclick="abF.cls='${s.l.cls}';abF.per=${s.p};route()">${s.from} — ${esc(cName(s.l.cls))}</button>`).join('')}</div></div>`:''}
+ <div class="card"><div class="fg"><label class="f">التاريخ<input type="date" value="${abF.date}" onchange="abF.date=this.value;route()"></label><label class="f">القسم<select onchange="abF.cls=this.value;route()">${C.map(c=>`<option value="${c.id}" ${c.id===abF.cls?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
+ <label class="f">الحصة<select onchange="abF.per=+this.value;route()">${P_().map((p,i)=>`<option value="${i}" ${i===abF.per?'selected':''}>${p[0]} - ${p[1]}</option>`).join('')}</select></label></div>
+ ${les?`<p class="mut">📘 ${esc(sub(les.sub)?.name||'')} — ${esc(stf(les.tch)?.name||'')}</p>`:''}
+ <div class="row sb" style="margin:8px 0"><span><span class="tag r">غائب: ${nA}</span> <span class="tag o">متأخر: ${nL}</span> <span class="tag">حاضر: ${L.length-nA-nL}</span></span><span class="mut">اضغط مرة = غائب، مرتين = متأخر</span></div>
+ <div class="stu">${L.map(s=>{const m=abF.marks[s.id]||0;return`<div class="chk ${m===1?'on':''}" style="${m===2?'background:#fdeedb;border-color:#f3c98d':''}" onclick="abF.marks['${s.id}']=((abF.marks['${s.id}']||0)+1)%3;takeAbs($('#${who==='admin'?'abb':'tab'}'),'${who}')"><b style="width:26px;color:var(--mut)">${esc(s.num||'')}</b>${esc(sName(s))}<span style="margin-inline-start:auto">${m===1?'❌':m===2?'⏰':''}</span></div>`}).join('')||'<div class="empty">لا تلاميذ</div>'}</div>
+ <div class="row" style="margin-top:14px"><button class="btn" onclick="saveAbs('${who}')">💾 حفظ ${who==='admin'?'':'وإرسال للإدارة'}</button>${who!=='admin'?`<button class="btn wa" onclick="waAdminAbs()">💬 إرسال اللائحة للإدارة عبر واتساب</button>`:''}</div></div>`}
+function saveAbs(who){const les=lessonAt(abF.cls,abF.date,abF.per);S.absences=S.absences.filter(a=>!(a.date===abF.date&&a.cls===abF.cls&&a.pIdx===abF.per));
+ const recs=Object.entries(abF.marks).filter(([k,v])=>v).map(([k,v])=>({id:uid(),ts:Date.now(),date:abF.date,cls:abF.cls,student:k,pIdx:abF.per,period:perLbl(abF.per),hours:v===1?1:0,kind:v===1?'abs':'late',subject:les?sub(les.sub)?.name:'',teacher:who==='admin'?(les?.tch||''):SES.tid,by:who,just:''}));
+ S.absences.push(...recs);save();
+ if(who!=='admin'){const t=stf(SES.tid);const al={type:'sabs',text:`سجّل(ت) ${t?.name} غياب ${recs.filter(r=>r.kind==='abs').length} وتأخر ${recs.filter(r=>r.kind==='late').length} في القسم ${cName(abF.cls)} — حصة ${perLbl(abF.per)} (${fmtD(abF.date)})`,ref:abF.date+'|'+abF.cls+'|'+abF.per};Sync.event('abs',{date:abF.date,cls:abF.cls,pIdx:abF.per,recs},al)}
+ toast(`تم الحفظ: ${recs.length} سجل`);abF._k='';route()}
+function waAdminAbs(){const L=Object.entries(abF.marks).filter(([k,v])=>v).map(([k,v])=>`- ${sName(stu(k))}${v===2?' (متأخر)':''}`);const t=stf(SES.tid);
+ openWA(S.settings.adminPhone,`📋 لائحة الغياب\nالأستاذ(ة): ${t?.name}\nالقسم: ${cName(abF.cls)}\nالتاريخ: ${fmtD(abF.date)} — الحصة: ${perLbl(abF.per)}\n${L.length?L.join('\n'):'لا غياب ✅'}`)}
+function absLog(b){let L=S.absences;const f=logF;if(f.from)L=L.filter(a=>a.date>=f.from);if(f.to)L=L.filter(a=>a.date<=f.to);if(f.cls)L=L.filter(a=>a.cls===f.cls);if(f.q)L=L.filter(a=>sName(stu(a.student)).includes(f.q));
+ L=[...L].sort((a,c)=>c.date.localeCompare(a.date)||a.pIdx-c.pIdx);
+ b.innerHTML=`<div class="card"><div class="fg"><label class="f">من<input type="date" value="${f.from}" onchange="logF.from=this.value;route()"></label><label class="f">إلى<input type="date" value="${f.to}" onchange="logF.to=this.value;route()"></label><label class="f">القسم<select onchange="logF.cls=this.value;route()"><option value="">الكل</option>${sortedClasses().map(c=>`<option value="${c.id}" ${c.id===f.cls?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label><label class="f">التلميذ<input value="${esc(f.q)}" onchange="logF.q=this.value;route()"></label></div>
+ <div class="row sb"><span class="mut">${L.length} سجل — ${L.filter(a=>!a.just&&a.kind!=='late').length} غير مبرر</span><button class="btn w" onclick="expAbs()">⬇ Excel</button></div>
+ <div class="scroll"><table class="tbl stack"><thead><tr><th>التاريخ</th><th>الحصة</th><th>التلميذ</th><th>القسم</th><th>المادة</th><th>النوع</th><th>المبرر</th><th></th></tr></thead><tbody>${L.slice(0,300).map(a=>{const s=stu(a.student);return`<tr><td>${fmtD(a.date)}</td><td>${esc(a.period)}</td><td><b>${esc(sName(s))}</b></td><td>${esc(cName(a.cls))}</td><td>${esc(a.subject||'')}</td><td>${a.kind==='late'?'<span class="tag o">تأخر</span>':'<span class="tag r">غياب</span>'}</td><td>${a.just?'<span class="tag">'+esc(a.just)+'</span>':'—'}</td>
+ <td style="white-space:nowrap"><button class="btn sm s" onclick="justify('${a.id}')">تبرير</button> <button class="btn sm wa" onclick="waAbs('${a.id}')">واتساب</button> <button class="btn sm w" onclick="delAbs('${a.id}')">🗑</button></td></tr>`}).join('')}</tbody></table></div></div>`}
+window.justify=id=>{const a=S.absences.find(x=>x.id===id);const ids=S.absences.filter(x=>x.student===a.student&&x.date===a.date).map(x=>x.id);
+ modal(`<h2>تبرير الغياب — ${esc(sName(stu(a.student)))}</h2><label class="f">المبرر<select id="jr"><option>شهادة طبية</option><option>حضور ولي الأمر</option><option>ظروف عائلية</option><option>سبب قاهر</option><option>أخرى</option></select></label><label class="chk"><input type="checkbox" id="jd" checked> تبرير جميع حصص ذلك اليوم (${ids.length})</label>
+ <label class="chk" style="margin-top:8px"><input type="checkbox" id="je" checked> طباعة ورقة الدخول</label><div class="row" style="margin-top:12px"><button class="btn" id="jb">حفظ</button><button class="btn w" onclick="closeModal()">إلغاء</button></div>`);
+ $('#jb').onclick=()=>{const r=$('#jr').value;S.absences.filter(x=>$('#jd').checked?ids.includes(x.id):x.id===id).forEach(x=>x.just=r);save();if($('#je').checked)printDocT('entry',{student:a.student,reason:r});closeModal();route()}};
+window.delAbs=id=>{S.absences=S.absences.filter(x=>x.id!==id);save();route()};
+window.waAbs=id=>{const a=S.absences.find(x=>x.id===id),s=stu(a.student);const all=S.absences.filter(x=>x.student===a.student&&x.date===a.date&&x.kind!=='late');
+ openWA(s?.phone,a.kind==='late'?`السلام عليكم، نخبركم أن التلميذ(ة) ${sName(s)} (${cName(a.cls)}) تأخر(ت) عن حصة ${a.period} يوم ${fmtD(a.date)}.${sig()}`:`السلام عليكم، نخبركم بغياب التلميذ(ة) ${sName(s)} (${cName(a.cls)}) يوم ${fmtD(a.date)} عن ${all.length} حصة (${all.map(x=>x.period).join('، ')}). المرجو تبرير الغياب لدى الإدارة.${sig()}`);a.notified=1;save()};
+function expAbs(){exportXLSX('سجل الغياب',{'الغياب':[['التاريخ','الحصة','رمز مسار','التلميذ','القسم','المادة','النوع','المبرر'],...S.absences.map(a=>{const s=stu(a.student);return[fmtD(a.date),a.period,s?.code,sName(s),cName(a.cls),a.subject,a.kind==='late'?'تأخر':'غياب',a.just||'']})]})}
+function absNotify(b){const d=abF.date;const by={};S.absences.filter(a=>a.date===d&&a.kind!=='late').forEach(a=>{(by[a.student]=by[a.student]||[]).push(a)});
+ b.innerHTML=`<div class="card"><div class="row"><label class="f" style="margin:0">اليوم<input type="date" value="${d}" onchange="abF.date=this.value;route()"></label></div><p class="mut">واتساب لا يسمح بالإرسال الجماعي الآلي: اضغط زر كل تلميذ ليفتح واتساب برسالة جاهزة، ثم «إرسال». الأزرار المستعملة تتلوّن.</p>
+ ${Object.entries(by).map(([sid,L])=>{const s=stu(sid);return`<div class="sess"><b>${esc(sName(s))}</b><span class="tag">${esc(cName(s?.cls))}</span><span class="mut">${L.length} حصة</span><span dir="ltr" class="mut">${esc(s?.phone||'بدون هاتف')}</span><button class="btn sm ${L.some(x=>x.notified)?'s':'wa'}" style="margin-inline-start:auto" onclick="waAbs('${L[0].id}');this.className='btn sm s'">💬 ${L.some(x=>x.notified)?'أُرسل':'إرسال'}</button></div>`}).join('')||'<div class="empty">لا غياب مسجل في هذا اليوم</div>'}</div>`}
+function absWarn(b){const th=+S.settings.absThreshold||10;const L=S.students.map(s=>[s,absHours(s.id)]).filter(x=>x[1]>=th/2).sort((a,c)=>c[1]-a[1]);
+ b.innerHTML=`<div class="card"><div class="row sb"><h3 style="margin:0">⚠️ التلاميذ المعنيون بالإنذار</h3><label class="f" style="margin:0">عتبة الإنذار (ساعات غير مبررة)<input type="number" value="${th}" style="width:90px" onchange="S.settings.absThreshold=+this.value;save();route()"></label></div>
+ <div class="scroll" style="margin-top:10px"><table class="tbl stack"><thead><tr><th>التلميذ</th><th>القسم</th><th>ساعات غير مبررة</th><th>الوضعية</th><th></th></tr></thead><tbody>${L.map(([s,h])=>`<tr><td><b>${esc(sName(s))}</b></td><td>${esc(cName(s.cls))}</td><td>${h}</td><td>${h>=th*2?'<span class="tag r">خطر الانقطاع</span>':h>=th?'<span class="tag o">إنذار</span>':'<span class="tag b">تتبع</span>'}</td>
+ <td style="white-space:nowrap"><button class="btn sm s" onclick="printDocT('absWarn',{student:'${s.id}',hours:${h}})">🖨 إنذار</button> <button class="btn sm wa" onclick="waWarn('${s.id}',${h})">واتساب</button> <button class="btn sm w" onclick="toPsych('${s.id}')">مواكبة</button></td></tr>`).join('')}</tbody></table></div>${L.length?'':'<div class="empty">لا توجد حالات</div>'}</div>`}
+window.waWarn=(sid,h)=>{const s=stu(sid);openWA(s?.phone,`السلام عليكم، نحيطكم علما أن التلميذ(ة) ${sName(s)} (${cName(s.cls)}) تغيب(ت) ${h} ساعة دون مبرر. نرجو حضوركم إلى المؤسسة في أقرب الآجال.${sig()}`)};
+window.toPsych=sid=>{S.psych.push({id:uid(),ts:Date.now(),date:today(),student:sid,type:'وقاية من الهدر المدرسي',status:'مفتوحة',notes:'إحالة بسبب الغياب المتكرر: '+absHours(sid)+' ساعة'});save();toast('أضيفت الحالة إلى المواكبة')};
+function absLate(b){const L=S.absences.filter(a=>a.kind==='late');const by={};L.forEach(a=>by[a.student]=(by[a.student]||0)+1);const R=Object.entries(by).sort((a,c)=>c[1]-a[1]);
+ b.innerHTML=`<div class="card"><h3>⏰ التلاميذ الأكثر تأخرا</h3>${R.slice(0,40).map(([sid,n])=>`<div class="hb"><span>${esc(sName(stu(sid)))}</span><div class="bar"><i style="width:${n/R[0][1]*100}%;background:var(--org)"></i></div><b>${n}</b></div>`).join('')||'<div class="empty">لا تأخرات مسجلة</div>'}</div>`}
+
+/* ===== الإخراج من القسم ===== */
+const EX_REASONS=['إخلال بالنظام داخل القسم','عدم إحضار الأدوات','التأخر','الاعتداء اللفظي','الاعتداء الجسدي','استعمال الهاتف','رفض الانصياع للتعليمات','الغش','عدم احترام الأستاذ(ة)','أخرى'];
+const EX_ACT=['إخبار الإدارة فقط','استدعاء ولي الأمر','تنبيه','إنذار','توبيخ','التزام كتابي','الإحالة على مجلس الانضباط'];
+const EX_DEC=['إرجاع إلى القسم','استدعاء ولي الأمر','تنبيه','إنذار','توبيخ','التزام كتابي','الإحالة على مجلس الانضباط','توقيف مؤقت','الإحالة على المواكبة النفسية'];
+let exF='pending';
+VIEWS.excl=el=>{let L=[...S.exclusions].sort((a,b)=>(b.ts||0)-(a.ts||0));if(exF==='pending')L=L.filter(e=>e.status==='قيد المعالجة');
+ el.innerHTML=`<div class="row sb" style="margin-bottom:12px"><div class="tabs" style="margin:0">${[['pending','قيد المعالجة'],['all','الكل']].map(t=>`<button class="${exF===t[0]?'on':''}" onclick="exF='${t[0]}';route()">${t[1]}</button>`).join('')}</div><button class="btn" onclick="exclForm('admin')">＋ تسجيل إخراج</button></div>
+ <div class="card">${L.map(e=>`<div class="alert ${e.status==='قيد المعالجة'?'new':''}"><div class="ai" style="background:#fde5e5">🚫</div><div style="flex:1"><b>${esc(sName(stu(e.student)))}</b> <span class="tag">${esc(cName(e.cls))}</span> <span class="tag ${e.status==='قيد المعالجة'?'o':''}">${esc(e.status)}</span><div>${esc(e.reason)}${e.details?' — '+esc(e.details):''}</div>
+ <div class="mut">${fmtD(e.date)} ${esc(e.time||'')} — ${esc(stf(e.teacher)?.name||'')} ${e.subject?'('+esc(e.subject)+')':''} — المطلوب: ${esc(e.action||'')}${e.decision?' — القرار: <b>'+esc(e.decision)+'</b>':''}</div></div><button class="btn sm" onclick="treatExcl('${e.id}')">${e.status==='قيد المعالجة'?'معالجة':'عرض'}</button></div>`).join('')||'<div class="empty">لا توجد حالات</div>'}</div>`};
+function exclForm(who){const C=who==='admin'?sortedClasses():myClasses();const sess=who!=='admin'?teacherDay(SES.tid,today()):[];const cur=sess.find(s=>s.from<=nowTime()&&s.to>nowTime());
+ const f=[{k:'student',l:'التلميذ(ة)',t:'student'},{k:'date',l:'التاريخ',t:'date',d:today()},{k:'time',l:'الساعة',t:'time',d:nowTime()},{k:'reason',l:'السبب',t:'sel',o:EX_REASONS},{k:'action',l:'الإجراء المقترح',t:'sel',o:EX_ACT},{k:'details',l:'وصف موجز للواقعة',t:'area'}];
+ const html=`<div class="fg">${fieldHTML(f[0],'')}${f.slice(1).map(x=>fieldHTML(x,typeof x.d==='function'?x.d():x.d)).join('')}</div>`;
+ const btns=`<div class="row"><button class="btn r" id="exB">🚫 تسجيل الإخراج ${who!=='admin'?'وإشعار الإدارة':''}</button>${who!=='admin'?'<button class="btn wa" id="exW">💬 وأيضا عبر واتساب</button>':''}<button class="btn w" onclick="closeModal()">إلغاء</button></div>`;
+ modal(`<h2>🚫 إخراج تلميذ(ة) من القسم</h2>${html}${btns}`,true);
+ const sc=$('#f_student_c');if(sc){sc.innerHTML='<option value="">—</option>'+C.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');if(cur){sc.value=cur.l.cls;fillStu('f_student',cur.l.cls)}}
+ const go=wa=>{const o=readForm(f);if(!o.student)return toast('اختر التلميذ(ة)');const s=stu(o.student),les=lessonAt(s.cls,o.date,P_().findIndex(p=>p[0]<=o.time&&p[1]>o.time));
+  const rec={id:uid(),ts:Date.now(),...o,cls:s.cls,teacher:who==='admin'?(les?.tch||''):SES.tid,subject:les?sub(les.sub)?.name:(stf(SES.tid)?.subject||''),status:'قيد المعالجة',decision:''};S.exclusions.push(rec);save();
+  if(who!=='admin'){const t=stf(SES.tid);Sync.event('excl',{rec},{type:'excl',text:`${t?.name} أخرج(ت) التلميذ(ة) ${sName(s)} (${cName(s.cls)}) على الساعة ${o.time} — السبب: ${o.reason}`,ref:rec.id});
+   if(wa)openWA(S.settings.adminPhone,`🚫 إشعار بإخراج تلميذ(ة)\nالأستاذ(ة): ${t?.name}\nالتلميذ(ة): ${sName(s)} — ${cName(s.cls)}\nالتاريخ: ${fmtD(o.date)} على الساعة ${o.time}\nالسبب: ${o.reason}\n${o.details?'التفاصيل: '+o.details+'\n':''}الإجراء المقترح: ${o.action}`)}
+  closeModal();toast('تم تسجيل الإخراج');route()};$('#exB').onclick=()=>go(false);if($('#exW'))$('#exW').onclick=()=>go(true)}
+function treatExcl(id){const e=S.exclusions.find(x=>x.id===id);if(!e)return;const s=stu(e.student);markRead(id);
+ modal(`<h2>🚫 معالجة الإخراج — ${esc(sName(s))}</h2><p><span class="tag">${esc(cName(e.cls))}</span> ${fmtD(e.date)} ${esc(e.time||'')} — ${esc(stf(e.teacher)?.name||'')}<br><b>السبب:</b> ${esc(e.reason)}<br>${e.details?esc(e.details)+'<br>':''}<b>الإجراء المقترح:</b> ${esc(e.action||'')}</p>
+ <label class="f">قرار الإدارة<select id="xd">${EX_DEC.map(d=>`<option ${d===e.decision?'selected':''}>${d}</option>`).join('')}</select></label><label class="f">ملاحظات<textarea id="xn">${esc(e.notes||'')}</textarea></label>
+ <label class="chk"><input type="checkbox" id="xw" ${s?.phone?'checked':''}> إشعار ولي الأمر عبر واتساب</label><label class="chk" style="margin-top:6px"><input type="checkbox" id="xs" checked> تسجيل القرار في ملف التلميذ(ة) (العقوبات/الاستدعاءات)</label>
+ <div class="row" style="margin-top:12px"><button class="btn" id="xb">✔ اعتماد القرار</button><button class="btn r" id="xdel">حذف</button><button class="btn w" onclick="closeModal()">إغلاق</button></div>`,true);
+ $('#xdel').onclick=()=>ask('حذف هذا الإخراج؟',()=>{S.exclusions=S.exclusions.filter(x=>x.id!==id);save();route()},'حذف');
+ $('#xb').onclick=()=>{const d=$('#xd').value;e.decision=d;e.notes=$('#xn').value;e.status='معالج';
+  if($('#xs').checked){if(d==='استدعاء ولي الأمر')S.convoc.push({id:uid(),ts:Date.now(),student:e.student,date:today(),time:'10:00',reason:'السلوك',status:'مرسل'});
+   else if(!['إرجاع إلى القسم','الإحالة على المواكبة النفسية'].includes(d))S.sanctions.push({id:uid(),ts:Date.now(),date:today(),student:e.student,type:d==='الإحالة على مجلس الانضباط'?'مجلس الانضباط':d,reason:e.reason,by:'الإدارة'});
+   else if(d==='الإحالة على المواكبة النفسية')S.psych.push({id:uid(),ts:Date.now(),date:today(),student:e.student,type:'جلسة استماع',status:'مفتوحة',notes:'إحالة بعد إخراج: '+e.reason})}
+  save();if($('#xw').checked)openWA(s?.phone,`السلام عليكم، نخبركم أن التلميذ(ة) ${sName(s)} (${cName(e.cls)}) أُخرج(ت) من حصة يوم ${fmtD(e.date)} على الساعة ${e.time||''} بسبب: ${e.reason}.\nقرار الإدارة: ${d}.${d==='استدعاء ولي الأمر'?'\nالمرجو الحضور إلى المؤسسة في أقرب وقت.':''}${sig()}`);closeModal();route();toast('تمت المعالجة')}}
+
+/* ===== التنبيهات ===== */
+const AIC={tabs:['🙋','#e2edfb'],excl:['🚫','#fde5e5'],sabs:['✅','#e6f4ec'],late:['⏰','#fdeedb'],info:['ℹ️','#eceff1']};
+function pushAlert(a){const r={id:uid(),ts:Date.now(),read:false,...a};S.alerts.push(r);if(S.alerts.length>800)S.alerts=S.alerts.slice(-800);return r}
+function alertHTML(a){const ic=AIC[a.type]||AIC.info;return`<div class="alert ${a.read?'':'new'}" style="cursor:pointer" onclick="openAlert('${a.id}')"><div class="ai" style="background:${ic[1]}">${ic[0]}</div><div style="flex:1"><div>${esc(a.text)}</div><div class="mut">${new Date(a.ts).toLocaleString('ar-MA')}</div></div>${a.read?'':'<span class="tag o">جديد</span>'}</div>`}
+function markRead(ref){S.alerts.forEach(a=>{if(a.ref===ref||a.id===ref)a.read=true});save()}
+window.openAlert=id=>{const a=S.alerts.find(x=>x.id===id);if(!a)return;a.read=true;save();
+ if(a.type==='excl')return treatExcl(a.ref);if(a.type==='tabs')return affected(a.ref);if(a.type==='sabs'){const[d,c,p]=String(a.ref).split('|');abTab='log';logF={from:d,to:d,cls:c,q:''};location.hash='abs';return route()}route()};
+let alF='all';
+VIEWS.alerts=el=>{let L=[...S.alerts].reverse();if(alF!=='all')L=L.filter(a=>alF==='new'?!a.read:a.type===alF);
+ el.innerHTML=`<div class="row sb" style="margin-bottom:12px"><div class="tabs" style="margin:0">${[['all','الكل'],['new','الجديدة'],['excl','الإخراج'],['tabs','غياب الأساتذة'],['sabs','لوائح الغياب']].map(t=>`<button class="${alF===t[0]?'on':''}" onclick="alF='${t[0]}';route()">${t[1]}</button>`).join('')}</div>
+ <div class="row"><button class="btn s" onclick="S.alerts.forEach(a=>a.read=true);save();route()">✔ تعليم الكل كمقروء</button>${Sync.on()?'<button class="btn w" onclick="Sync.pollEvents(true)">⟳ تحديث</button>':''}</div></div>
+ ${Sync.on()?'':`<div class="card" style="background:#fffaf2"><b>💡 كيف تصل تنبيهات الأساتذة؟</b><p class="mut" style="margin:4px 0 0">1) فورا عبر واتساب إلى رقم الإدارة المسجل في الإعدادات (يعمل دون إعداد إضافي). 2) داخل التطبيق مباشرة عند تفعيل «المزامنة السحابية» في الإعدادات وربط هواتف الأساتذة برمز الربط.</p></div>`}
+ <div class="card">${L.slice(0,200).map(alertHTML).join('')||'<div class="empty">لا توجد تنبيهات</div>'}</div>`};
+
+/* ===== غياب الموظفين: الحصص المتأثرة ===== */
+function affected(id){const a=S.staffAbs.find(x=>x.id===id);if(!a){toast('السجل غير موجود');return}markRead(id);const t=stf(a.staff);const out=[];
+ for(let d=new Date(a.from);d<=new Date(a.to||a.from);d.setDate(d.getDate()+1)){const k=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());teacherDay(a.staff,k).forEach(s=>out.push([k,s]))}
+ modal(`<h2>🙋 ${esc(t?.name||'')} — ${esc(a.type)}</h2><p>من ${fmtD(a.from)} إلى ${fmtD(a.to||a.from)} ${a.reason?'— '+esc(a.reason):''}</p><h3>الحصص المتأثرة (${out.length})</h3>
+ ${out.map(([k,s])=>`<div class="sess"><b class="t">${DAYS[dayIdx(k)]} ${fmtD(k).slice(0,5)}</b>${s.from}-${s.to}<span class="tag">${esc(cName(s.l.cls))}</span><span class="mut">${esc(s.room)}</span></div>`).join('')||'<p class="mut">لا حصص مبرمجة في هذه الفترة.</p>'}
+ <div class="row" style="margin-top:12px">${out.length?`<button class="btn s" onclick="notifyClasses('${id}')">📢 إشعار أولياء أمور الأقسام المعنية</button>`:''}<button class="btn w" onclick="closeModal()">إغلاق</button></div>`,true)}
+window.notifyClasses=id=>{const a=S.staffAbs.find(x=>x.id===id),t=stf(a.staff);const C=new Set();for(let d=new Date(a.from);d<=new Date(a.to||a.from);d.setDate(d.getDate()+1)){const k=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());teacherDay(a.staff,k).forEach(s=>C.add(s.l.cls))}
+ commState={classes:[...C],tpl:`السلام عليكم، نخبركم بتعذر حصص مادة ${t?.subject||''} بسبب غياب الأستاذ(ة) يوم ${fmtD(a.from)}${a.to&&a.to!==a.from?' إلى '+fmtD(a.to):''}.${sig()}`};closeModal();commTab='bulk';location.hash='comm';route()};
+
+/* ===== التواصل مع الأسر ===== */
+let commTab='bulk',commState={classes:[],tpl:''};
+const TPL={'إعلان عام':'السلام عليكم، تحية طيبة. تخبركم إدارة المؤسسة بما يلي: ','اجتماع أولياء الأمور':'السلام عليكم، تدعوكم إدارة المؤسسة لحضور اجتماع أولياء الأمور يوم … على الساعة … بمقر المؤسسة. حضوركم ضروري.','تسليم النتائج':'السلام عليكم، نخبركم أن بيانات نتائج الدورة متاحة، يمكنكم الاطلاع عليها عبر منصة مسار أو بالمؤسسة.','عطلة':'السلام عليكم، نخبركم أن الدراسة ستتوقف بمناسبة … من … إلى … على أن تستأنف يوم …','تأخر الدخول':'السلام عليكم، المرجو الحرص على حضور أبنائكم في الوقت المحدد للدخول.'};
+VIEWS.comm=el=>{el.innerHTML=`<div class="tabs">${[['bulk','💬 رسائل واتساب للأسر'],['convoc','📨 الاستدعاءات'],['visits','🚪 سجل الزيارات']].map(t=>`<button class="${commTab===t[0]?'on':''}" onclick="commTab='${t[0]}';route()">${t[1]}</button>`).join('')}</div><div class="modwrap"></div>`;
+ const b=el.querySelector('.modwrap');if(commTab!=='bulk')return renderMod(commTab,b);const L=S.students.filter(s=>commState.classes.includes(s.cls));
+ b.innerHTML=`<div class="card"><h3>1. الأقسام المستهدفة</h3><div class="row">${sortedClasses().map(c=>`<label class="chk ${commState.classes.includes(c.id)?'on':''}" style="padding:4px 10px"><input type="checkbox" ${commState.classes.includes(c.id)?'checked':''} onchange="commState.classes=this.checked?[...commState.classes,'${c.id}']:commState.classes.filter(x=>x!=='${c.id}');route()">${esc(c.name)}</label>`).join('')}</div>
+ <h3 style="margin-top:14px">2. نص الرسالة</h3><div class="row" style="margin-bottom:8px">${Object.keys(TPL).map(k=>`<button class="btn sm w" onclick="commState.tpl=TPL['${k}'];route()">${k}</button>`).join('')}</div><textarea id="ctpl" oninput="commState.tpl=this.value">${esc(commState.tpl)}</textarea><p class="mut">يمكن استعمال {الاسم} و{القسم} ليُستبدلا تلقائيا.</p>
+ <h3>3. الإرسال (${L.length})</h3><p class="mut">يفتح كل زر واتساب برسالة جاهزة لولي الأمر.</p>${L.map(s=>`<div class="sess"><span>${esc(sName(s))}</span><span class="tag">${esc(cName(s.cls))}</span><span dir="ltr" class="mut">${esc(s.phone||'—')}</span>${s.phone?`<button class="btn sm wa" style="margin-inline-start:auto" onclick="commSend('${s.id}');this.className='btn sm s'">💬 إرسال</button>`:'<span class="tag gr" style="margin-inline-start:auto">بدون هاتف</span>'}</div>`).join('')}</div>`};
+
+window.commSend=sid=>{const s=stu(sid);openWA(s.phone,($('#ctpl')?.value||commState.tpl).replace(/{الاسم}/g,sName(s)).replace(/{القسم}/g,cName(s.cls)))};
+/* ===== فضاء الأستاذ ===== */
+function myClasses(){const ids=new Set();for(const c in S.assign)for(const s in S.assign[c])if(S.assign[c][s]===SES?.tid)ids.add(c);const L=sortedClasses().filter(c=>ids.has(c.id));return L.length?L:sortedClasses()}
+VIEWS['t-home']=el=>{const t=stf(SES.tid),ses=teacherDay(SES.tid,today()),nt=nowTime();const mine=S.exclusions.filter(e=>e.teacher===SES.tid).slice(-5).reverse();
+ el.innerHTML=`<div class="card" style="background:linear-gradient(120deg,#0b5d3b,#13804f);color:#fff;border:0"><div style="font-size:20px;font-weight:800">مرحبا ${esc(t?.name||'')} 👋</div><div style="opacity:.85">${esc(t?.subject||'')} — ${DAYS[dayIdx(today())]||'الأحد'} ${fmtD(today())}</div></div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px;margin-bottom:16px"><a class="btn" href="#t-abs" style="justify-content:center;padding:18px">✅ تسجيل الغياب</a><a class="btn r" href="#t-excl" style="justify-content:center;padding:18px">🚫 إخراج تلميذ</a><a class="btn b" href="#t-me" style="justify-content:center;padding:18px">🙋 إشعار بغيابي</a><a class="btn s" href="#t-book" style="justify-content:center;padding:18px">📝 دفتر النصوص</a></div>
+ <div class="card"><h3>🗓️ حصص اليوم</h3>${ses.map(s=>`<div class="sess ${s.from<=nt&&s.to>nt?'now':''}"><b class="t">${s.from}-${s.to}</b><b>${esc(cName(s.l.cls))}</b><span class="mut">${esc(s.room)}</span><button class="btn sm s" style="margin-inline-start:auto" onclick="abF.cls='${s.l.cls}';abF.per=${s.p};abF.date=today();location.hash='t-abs'">الغياب</button></div>`).join('')||'<p class="mut">لا حصص مبرمجة اليوم.</p>'}</div>
+ ${mine.length?`<div class="card"><h3>🚫 آخر حالات الإخراج</h3>${mine.map(e=>`<div class="sess">${esc(sName(stu(e.student)))} <span class="tag">${esc(cName(e.cls))}</span><span class="tag ${e.status==='معالج'?'':'o'}" style="margin-inline-start:auto">${esc(e.decision||e.status)}</span></div>`).join('')}</div>`:''}
+ <div class="mut">${Sync.on()?'🟢 متصل بالمؤسسة — تصل إشعاراتك إلى الإدارة مباشرة.':'⚪ غير متصل سحابيا — استعمل زر واتساب لإبلاغ الإدارة فورا.'}</div>`};
+VIEWS['t-abs']=el=>{el.innerHTML='<div id="tab"></div>';if(!myClasses().find(c=>c.id===abF.cls))abF.cls='';takeAbs($('#tab'),'teacher')};
+VIEWS['t-excl']=el=>{el.innerHTML=`<div class="card"><h3>🚫 إخراج تلميذ(ة) من القسم</h3><p class="mut">يُسجَّل الإخراج ويصل تنبيه إلى الإدارة مع السبب، ويمكنك أيضا إرساله عبر واتساب.</p><button class="btn r" onclick="exclForm('teacher')">تسجيل إخراج جديد</button></div>
+ <div class="card"><h3>سجلي</h3>${S.exclusions.filter(e=>e.teacher===SES.tid).reverse().map(e=>`<div class="sess">${fmtD(e.date)} — ${esc(sName(stu(e.student)))} <span class="tag">${esc(cName(e.cls))}</span><span class="mut">${esc(e.reason)}</span><span class="tag ${e.status==='معالج'?'':'o'}" style="margin-inline-start:auto">${esc(e.decision||e.status)}</span></div>`).join('')||'<p class="mut">لا شيء</p>'}</div>`};
+VIEWS['t-me']=el=>{el.innerHTML=`<div class="card"><h3>🙋 إشعار الإدارة بغياب أو تأخر</h3><div class="fg"><label class="f">النوع<select id="ma"><option>غياب</option><option>تأخر</option><option>رخصة مرضية</option><option>إشعار مسبق</option></select></label><label class="f">من<input type="date" id="mf" value="${today()}"></label><label class="f">إلى<input type="date" id="mt" value="${today()}"></label><label class="f">السبب<input id="mr"></label></div>
+ <div class="row"><button class="btn b" onclick="meAbs(false)">إرسال الإشعار</button><button class="btn wa" onclick="meAbs(true)">💬 إرسال وأيضا عبر واتساب</button></div></div>
+ <div class="card"><h3>إشعاراتي السابقة</h3>${S.staffAbs.filter(a=>a.staff===SES.tid).reverse().map(a=>`<div class="sess">${esc(a.type)} — ${fmtD(a.from)} ${a.to!==a.from?'→ '+fmtD(a.to):''} <span class="mut">${esc(a.reason||'')}</span></div>`).join('')||'<p class="mut">لا شيء</p>'}</div>`};
+window.meAbs=wa=>{const t=stf(SES.tid),rec={id:uid(),ts:Date.now(),staff:SES.tid,type:$('#ma').value,from:$('#mf').value,to:$('#mt').value||$('#mf').value,reason:$('#mr').value,just:false};S.staffAbs.push(rec);save();
+ let ses=[];for(let d=new Date(rec.from);d<=new Date(rec.to);d.setDate(d.getDate()+1)){const k=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());teacherDay(SES.tid,k).forEach(s=>ses.push(`${DAYS[dayIdx(k)]} ${s.from} ${cName(s.l.cls)}`))}
+ const txt=`${t?.name} (${t?.subject||''}): ${rec.type} من ${fmtD(rec.from)} إلى ${fmtD(rec.to)}${rec.reason?' — '+rec.reason:''}`;Sync.event('staffAbs',{rec},{type:'tabs',text:txt+(ses.length?` — ${ses.length} حصة متأثرة`:''),ref:rec.id});
+ if(wa)openWA(S.settings.adminPhone,`🙋 إشعار من الأستاذ(ة)\n${txt}${ses.length?'\nالحصص المتأثرة:\n- '+ses.join('\n- '):''}`);toast('تم إرسال الإشعار');route()};
+VIEWS['t-tt']=el=>{el.innerHTML=`<div class="card"><div class="row sb"><h3 style="margin:0">🗓️ جدول حصصي</h3><button class="btn sm s" onclick="printTT('teacher',['${SES.tid}'])">🖨 طباعة</button></div><div class="scroll" style="margin-top:10px">${ttGrid('teacher',SES.tid,occMap(),false)}</div></div>`};
+VIEWS['t-classes']=el=>{const C=myClasses();el.innerHTML=C.map(c=>`<details class="card"><summary style="font-weight:800;cursor:pointer">${esc(c.name)} <span class="tag">${byClass(c.id).length}</span></summary><div style="margin-top:8px">${byClass(c.id).map(s=>`<div class="sess"><b style="width:24px" class="mut">${esc(s.num||'')}</b>${esc(sName(s))}${s.phone?`<a class="btn sm wa" style="margin-inline-start:auto" href="${esc(waUrl(s.phone,''))}" target="_blank">واتساب</a><a class="btn sm w" href="tel:${esc(s.phone)}">📞</a>`:''}</div>`).join('')}</div></details>`).join('')||'<div class="empty">لا أقسام مسندة</div>'};
+VIEWS['t-book']=el=>{const L=S.textbook.filter(x=>x.teacher===SES.tid).sort((a,b)=>b.date.localeCompare(a.date));
+ el.innerHTML=`<div class="card"><div class="row sb"><h3 style="margin:0">📝 دفتر النصوص</h3><button class="btn" onclick="tBook()">＋ درس</button></div>${L.map(x=>`<div class="sess" style="display:block"><b>${fmtD(x.date)} — ${esc(cName(x.cls))}</b>: ${esc(x.title)}<div class="mut">${esc(x.content||'')}${x.hw?' — الواجب: '+esc(x.hw):''}</div></div>`).join('')||'<p class="mut">لا مدخلات</p>'}</div>`};
+window.tBook=()=>{const f=MODS.textbook.f.filter(x=>x.k!=='teacher');modal(`<h2>📝 درس جديد</h2><div class="fg">${f.map(x=>fieldHTML(x,typeof x.d==='function'?x.d():x.d)).join('')}</div><button class="btn" id="tbB">حفظ</button>`);
+ $('#f_cls').innerHTML=myClasses().map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');$('#tbB').onclick=()=>{const rec={id:uid(),ts:Date.now(),...readForm(f),teacher:SES.tid};S.textbook.push(rec);save();Sync.event('textbook',{rec});closeModal();route()}};
+VIEWS['t-set']=el=>{el.innerHTML=`<div class="card"><h3>🔗 ربط هذا الجهاز بالمؤسسة</h3><p class="mut">الحالة: ${Sync.on()?'🟢 مزامنة سحابية مفعلة':'⚪ وضع محلي'} ${Sync.last?'— آخر تحديث: '+Sync.last:''}</p><div class="row"><button class="btn" onclick="linkDevice()">إدخال رمز الربط / استيراد ملف</button>${Sync.on()?'<button class="btn s" onclick="Sync.pull(true)">⟳ تحديث البيانات الآن</button>':''}</div></div>
+ <div class="card"><h3>📞 رقم واتساب الإدارة</h3><p>${esc(S.settings.adminPhone||'غير محدد — تطلبه من الإدارة')}</p></div>`};
+/* ===== الوثائق والشواهد ===== */
+const fS={k:'student',l:'التلميذ(ة)',t:'student'},fC={k:'cls',l:'القسم',t:'class'},fT={k:'staff',l:'الموظف(ة)',t:'staff'};
+const DOCS={
+ school:{t:'شهادة مدرسية',ic:'🎓',f:[fS]},work:{t:'شهادة العمل',ic:'💼',f:[fT]},entry:{t:'ورقة الدخول',ic:'🟢',f:[fS,{k:'reason',l:'المبرر'}]},
+ exit:{t:'رخصة المغادرة',ic:'🚪',f:[fS,{k:'time',l:'الساعة',t:'time',d:nowTime},{k:'reason',l:'السبب'},{k:'with',l:'برفقة'}]},
+ convoc:{t:'استدعاء ولي الأمر',ic:'📨',f:[fS,{k:'date',l:'تاريخ الحضور',t:'date',d:today},{k:'time',l:'الساعة',t:'time',d:'10:00'},{k:'reason',l:'الموضوع'}]},
+ absWarn:{t:'إنذار بسبب الغياب',ic:'⚠️',f:[fS,{k:'hours',l:'عدد الساعات',t:'num'}]},
+ sanction:{t:'إشعار بإجراء تأديبي',ic:'⚖️',f:[fS,{k:'type',l:'الإجراء',t:'sel',o:MODS.sanctions.f[2].o},{k:'reason',l:'السبب'},{k:'days',l:'مدة التوقيف',t:'num'},{k:'date',l:'التاريخ',t:'date',d:today}]},
+ commit:{t:'التزام التلميذ وولي الأمر',ic:'✍️',f:[fS]},resume:{t:'إذن باستئناف الدراسة',ic:'↩️',f:[fS,{k:'reason',l:'بعد'}]},
+ duty:{t:'محضر الالتحاق / استئناف العمل',ic:'📋',f:[fT,{k:'date',l:'التاريخ',t:'date',d:today},{k:'kind',l:'النوع',t:'sel',o:['الالتحاق بالعمل','استئناف العمل']}]},
+ classList:{t:'لائحة القسم',ic:'📃',f:[fC]},weekAbs:{t:'ورقة الغياب الأسبوعية',ic:'🗒️',f:[fC,{k:'date',l:'بداية الأسبوع',t:'date',d:today}]},
+ marks:{t:'ورقة التنقيط',ic:'📝',f:[fC,{k:'subject',l:'المادة'}]},cards:{t:'البطاقات المدرسية QR',ic:'🪪',f:[fC]},
+ allAbs:{t:'تقرير الغياب الشهري',ic:'📊',f:[{k:'month',l:'الشهر',t:'text',d:()=>today().slice(0,7)}]}};
+VIEWS.docs=el=>{el.innerHTML=`<div class="card"><p class="mut" style="margin:0">تُطبع جميع الوثائق برأس المؤسسة (المملكة المغربية — ${MINISTRY} — الأكاديمية — المديرية — المؤسسة) كما حُدد في الإعدادات، ويمكن حفظها PDF من نافذة الطباعة.</p></div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr))">${Object.entries(DOCS).map(([k,d])=>`<button class="card" style="margin:0;text-align:start;cursor:pointer;font-weight:800;font-size:15px" onclick="docForm('${k}')"><div style="font-size:30px">${d.ic}</div>${d.t}</button>`).join('')}</div>`};
+function docForm(k){const d=DOCS[k];modal(`<h2>${d.ic} ${d.t}</h2><div class="fg">${d.f.map(f=>fieldHTML(f,typeof f.d==='function'?f.d():f.d)).join('')}</div><div class="row"><button class="btn" id="dpB">🖨 طباعة</button><button class="btn w" onclick="closeModal()">إلغاء</button></div>`,true);
+ $('#dpB').onclick=()=>{const p=readForm(d.f);closeModal();printDocT(k,p)}}
+async function printDocT(k,p){const s=stu(p.student),st=stf(p.staff),D=S.settings,H=docHead(),dt=fmtD(today());const sg=(a='المدير(ة)')=>`<div class="sg"><span>حرر بـ${esc(D.province||'')} في: ${dt}</span><span>${a}</span></div>`;
+ const stuLine=s?`التلميذ(ة): <b>${esc(sName(s))}</b>، رقم مسار: <b>${esc(s.code||'—')}</b>، المزداد(ة) بتاريخ ${fmtD(s.birth)||'……'} ${s.bplace?'بـ'+esc(s.bplace):''}، المسجل(ة) بقسم <b>${esc(cName(s.cls))}</b>`:'';
+ const need=(k in{school:1,entry:1,exit:1,convoc:1,absWarn:1,sanction:1,commit:1,resume:1});if(need&&!s)return toast('اختر التلميذ(ة)');
+ const B={school:()=>`<h1>شهادة مدرسية</h1><p class="p">يشهد مدير(ة) ${esc(D.school)} أن ${stuLine}، يتابع(تتابع) دراسته(ا) بالمؤسسة خلال السنة الدراسية ${esc(D.year)}.</p><p class="p">سلمت هذه الشهادة للمعني(ة) بالأمر بطلب منه(ا) للإدلاء بها عند الحاجة.</p>${sg()}`,
+  work:()=>st?`<h1>شهادة العمل</h1><p class="p">يشهد مدير(ة) ${esc(D.school)} أن السيد(ة): <b>${esc(st.name)}</b>، رقم التأجير: <b>${esc(st.ppr||'……')}</b>، الإطار: ${esc(st.grade||'……')}، يزاول عمله(ا) بالمؤسسة بصفة ${esc(st.role)}${st.subject?' لمادة '+esc(st.subject):''} خلال السنة الدراسية ${esc(D.year)}.</p><p class="p">سلمت هذه الشهادة للمعني(ة) بالأمر بطلب منه(ا) للإدلاء بها عند الحاجة.</p>${sg()}`:'',
+  entry:()=>`<h1>ورقة الدخول</h1><p class="p">يُسمح لـ${stuLine} بالالتحاق بالقسم ابتداء من: ${dt} على الساعة ${nowTime()}.</p><p class="p">المبرر: ${esc(p.reason||'……………………')}</p>${sg('الحارس(ة) العام(ة)')}`,
+  exit:()=>`<h1>رخصة المغادرة</h1><p class="p">يُرخص لـ${stuLine} بمغادرة المؤسسة يوم ${dt} على الساعة ${esc(p.time||'')}.</p><p class="p">السبب: ${esc(p.reason||'')}<br>برفقة: ${esc(p.with||'……………………')}</p>${sg('الحارس(ة) العام(ة)')}`,
+  convoc:()=>`<h1>استدعاء</h1><p class="p">إلى السيد(ة) ولي(ة) أمر ${stuLine}.</p><p class="p">تحية طيبة، وبعد: يشرفني أن أطلب منكم الحضور إلى المؤسسة يوم <b>${fmtD(p.date)}</b> على الساعة <b>${esc(p.time||'')}</b> وذلك من أجل: <b>${esc(p.reason||'')}</b>.</p><p class="p">وتقبلوا فائق التقدير والاحترام.</p>${sg()}`,
+  absWarn:()=>`<h1>إنذار بسبب الغياب</h1><p class="p">إلى السيد(ة) ولي(ة) أمر ${stuLine}.</p><p class="p">نحيطكم علما أن ابنكم(ابنتكم) تغيب(ت) عن الدراسة ما مجموعه <b>${esc(p.hours||absHours(s.id))}</b> ساعة دون مبرر مقبول، وهو ما يؤثر سلبا على تحصيله(ا) الدراسي ويعرضه(ا) للإجراءات المنصوص عليها في النظام الداخلي للمؤسسة.</p><p class="p">لذا نطلب منكم الحضور إلى المؤسسة في أقرب الآجال لتسوية الوضعية.</p>${sg()}`,
+  sanction:()=>`<h1>إشعار بإجراء تأديبي</h1><p class="p">إلى السيد(ة) ولي(ة) أمر ${stuLine}.</p><p class="p">نخبركم أنه تقرر في حق ابنكم(ابنتكم) بتاريخ ${fmtD(p.date)} الإجراء التالي: <b>${esc(p.type||'')}</b>${p.days?' لمدة <b>'+esc(p.days)+'</b> أيام':''}، وذلك بسبب: ${esc(p.reason||'')}، طبقا لمقتضيات النظام الداخلي للمؤسسة.</p>${sg()}`,
+  commit:()=>`<h1>التزام</h1><p class="p">أنا الموقع(ة) أسفله، ${stuLine}، ألتزم باحترام النظام الداخلي للمؤسسة، والمواظبة والانضباط، واحترام الأطر التربوية والإدارية وزملائي، والمحافظة على ممتلكات المؤسسة. وفي حالة الإخلال بهذا الالتزام أتحمل كامل المسؤولية.</p><p class="p">وأنا ولي(ة) أمره(ا) السيد(ة): ……………………… رقم البطاقة الوطنية: ……………… ألتزم بتتبع سلوك ابني(ابنتي) ومواظبته(ا).</p><div class="sg"><span>توقيع التلميذ(ة)</span><span>توقيع ولي الأمر</span><span>المدير(ة)</span></div>`,
+  resume:()=>`<h1>إذن باستئناف الدراسة</h1><p class="p">بناء على ${esc(p.reason||'حضور ولي الأمر')}، يؤذن لـ${stuLine} باستئناف الدراسة ابتداء من ${dt}.</p>${sg()}`,
+  duty:()=>st?`<h1>محضر ${esc(p.kind)}</h1><p class="p">يشهد مدير(ة) ${esc(D.school)} أن السيد(ة) <b>${esc(st.name)}</b>، رقم التأجير ${esc(st.ppr||'……')}، ${esc(st.role)}${st.subject?' لمادة '+esc(st.subject):''}، قد ${p.kind==='استئناف العمل'?'استأنف(ت) عمله(ا)':'التحق(ت) بعمله(ا)'} بالمؤسسة يوم ${fmtD(p.date)}.</p><div class="sg"><span>توقيع المعني(ة)</span><span>المدير(ة)</span></div>`:'',
+  classList:()=>{printClassList(p.cls);return null},
+  weekAbs:()=>{const L=byClass(p.cls),P=P_();const d0=new Date(p.date);return`<h1 style="font-size:18px">ورقة الغياب الأسبوعية — ${esc(cName(p.cls))} — أسبوع ${fmtD(p.date)}</h1><table><tr><th rowspan="2">ر.ت</th><th rowspan="2">الاسم</th>${DAYS.map(d=>`<th colspan="${P.length}">${d}</th>`).join('')}</tr><tr>${DAYS.map(()=>P.map((x,i)=>`<th style="font-size:9px">${i+1}</th>`).join('')).join('')}</tr>${L.map((s,i)=>`<tr><td>${s.num||i+1}</td><td style="white-space:nowrap">${esc(sName(s))}</td>${DAYS.map(()=>P.map(()=>'<td></td>').join('')).join('')}</tr>`).join('')}<tr><td colspan="2">توقيع الأستاذ(ة)</td>${DAYS.map(()=>P.map(()=>'<td style="height:30px"></td>').join('')).join('')}</tr></table>`},
+  marks:()=>{const L=byClass(p.cls);return`<h1 style="font-size:19px">ورقة التنقيط — ${esc(cName(p.cls))} — ${esc(p.subject||'')}</h1><table><tr><th>ر.ت</th><th>رمز مسار</th><th>الاسم</th><th>الفرض 1</th><th>الفرض 2</th><th>الفرض 3</th><th>الأنشطة</th><th>المعدل</th></tr>${L.map((s,i)=>`<tr><td>${s.num||i+1}</td><td>${esc(s.code||'')}</td><td>${esc(sName(s))}</td><td></td><td></td><td></td><td></td><td></td></tr>`).join('')}</table><div class="sg"><span>الأستاذ(ة)</span><span>المدير(ة)</span></div>`},
+  allAbs:()=>{const L=S.absences.filter(a=>a.date.startsWith(p.month)&&a.kind!=='late');const rows=sortedClasses().map(c=>{const x=L.filter(a=>a.cls===c.id),n=byClass(c.id).length;return[c.name,n,x.length,x.filter(a=>a.just).length,n?(x.length/n).toFixed(1):0]});
+   return`<h1>تقرير الغياب — ${esc(p.month)}</h1><table><tr><th>القسم</th><th>عدد التلاميذ</th><th>ساعات الغياب</th><th>المبررة</th><th>المعدل/تلميذ</th></tr>${rows.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}<tr><th>المجموع</th><th>${S.students.length}</th><th>${L.length}</th><th>${L.filter(a=>a.just).length}</th><th></th></tr></table>${sg()}`},
+  cards:async()=>{try{await loadScript(QR_SRC)}catch(e){toast('تعذر تحميل مولد QR');return null}const L=byClass(p.cls);const qr=t=>{const d=document.createElement('div');new QRCode(d,{text:t,width:110,height:110});const c=d.querySelector('canvas');return c?c.toDataURL():''};
+   return`<h2 style="text-align:center">البطاقات المدرسية — ${esc(cName(p.cls))}</h2>${L.map(s=>`<div class="card"><div style="flex:1"><b style="color:#0b5d3b">${esc(D.school)}</b><br>بطاقة مدرسية ${esc(D.year)}<hr><b style="font-size:14px">${esc(sName(s))}</b><br>القسم: ${esc(cName(s.cls))}<br>رقم مسار: ${esc(s.code||'')}<br>تاريخ الازدياد: ${fmtD(s.birth)}<br>هاتف ولي الأمر: <span dir="ltr">${esc(s.phone||'')}</span></div><img src="${qr((s.code||s.id)+'|'+sName(s))}" style="width:30mm;height:30mm;align-self:center"></div>`).join('')}`}};
+ let body=await B[k]();if(body===null)return;if(!body)return toast('أكمل المعطيات');const noHead=k==='cards';printHTML((noHead?'':H)+body,DOCS[k]?.t||'وثيقة',k==='weekAbs')}
+
+/* ===== الامتحانات والحراسة ===== */
+let exTab='seat';
+VIEWS.exams=el=>{el.innerHTML=`<div class="tabs">${[['seat','🪑 توزيع المقاعد والقاعات'],['surv','👁️ توزيع الحراسة']].map(t=>`<button class="${exTab===t[0]?'on':''}" onclick="exTab='${t[0]}';route()">${t[1]}</button>`).join('')}</div><div id="exb"></div>`;(exTab==='seat'?seatTab:survTab)($('#exb'))};
+function seatTab(b){const st=S.seat=S.seat||{classes:[],rooms:[{name:'قاعة 1',cap:20},{name:'قاعة 2',cap:20}],order:'alt',start:1,res:null};
+ b.innerHTML=`<div class="card"><h3>1. الأقسام المعنية</h3><div class="row">${sortedClasses().map(c=>`<label class="chk ${st.classes.includes(c.id)?'on':''}" style="padding:4px 10px"><input type="checkbox" ${st.classes.includes(c.id)?'checked':''} onchange="S.seat.classes=this.checked?[...S.seat.classes,'${c.id}']:S.seat.classes.filter(x=>x!=='${c.id}');save();route()">${esc(c.name)}</label>`).join('')}</div>
+ <h3 style="margin-top:14px">2. القاعات وطاقتها</h3>${st.rooms.map((r,i)=>`<div class="row" style="margin-bottom:6px;flex-wrap:nowrap"><input value="${esc(r.name)}" onchange="S.seat.rooms[${i}].name=this.value;save()"><input type="number" style="width:90px" value="${r.cap}" onchange="S.seat.rooms[${i}].cap=+this.value;save();route()"><button class="btn sm w" onclick="S.seat.rooms.splice(${i},1);save();route()">🗑</button></div>`).join('')}
+ <button class="btn sm s" onclick="S.seat.rooms.push({name:'قاعة '+(S.seat.rooms.length+1),cap:20});save();route()">＋ قاعة</button>
+ <div class="fg" style="margin-top:12px"><label class="f">طريقة الترتيب<select onchange="S.seat.order=this.value;save()"><option value="alt" ${st.order==='alt'?'selected':''}>تناوب الأقسام (للحد من الغش)</option><option value="alpha" ${st.order==='alpha'?'selected':''}>أبجدي</option><option value="cls" ${st.order==='cls'?'selected':''}>قسما بعد قسم</option></select></label><label class="f">رقم الامتحان الأول<input type="number" value="${st.start}" onchange="S.seat.start=+this.value;save()"></label></div>
+ <p class="mut">التلاميذ: ${S.students.filter(s=>st.classes.includes(s.cls)).length} — الطاقة: ${st.rooms.reduce((n,r)=>n+(+r.cap||0),0)}</p><button class="btn" onclick="doSeat()">⚙️ توزيع</button></div>
+ ${st.res?`<div class="card"><div class="row sb"><h3 style="margin:0">النتيجة</h3><div class="row"><button class="btn s" onclick="printSeat('list')">🖨 لوائح القاعات</button><button class="btn s" onclick="printSeat('labels')">🖨 ملصقات الطاولات</button><button class="btn w" onclick="expSeat()">⬇ Excel</button></div></div>
+ ${st.rooms.map(r=>{const L=st.res.filter(x=>x.room===r.name);return`<p><b>${esc(r.name)}</b>: ${L.length} مترشح(ة) — من ${L[0]?.num||'-'} إلى ${L[L.length-1]?.num||'-'}</p>`}).join('')}${st.res.some(x=>!x.room)?'<p class="tag r">الطاقة غير كافية لبعض التلاميذ</p>':''}</div>`:''}`}
+window.doSeat=()=>{const st=S.seat;let L=S.students.filter(s=>st.classes.includes(s.cls));if(st.order==='alpha')L.sort((a,b)=>sName(a).localeCompare(sName(b),'ar'));else{const g=st.classes.map(c=>byClass(c));L=st.order==='cls'?g.flat():[];if(st.order==='alt'){const m=Math.max(0,...g.map(x=>x.length));for(let i=0;i<m;i++)g.forEach(x=>x[i]&&L.push(x[i]))}}
+ let ri=0,used=0;st.res=L.map((s,i)=>{while(st.rooms[ri]&&used>=(+st.rooms[ri].cap||0)){ri++;used=0}used++;return{sid:s.id,num:st.start+i,room:st.rooms[ri]?.name||'',seat:used}});save();route()};
+window.printSeat=m=>{const st=S.seat;printHTML(m==='list'?st.rooms.map((r,i)=>{const L=st.res.filter(x=>x.room===r.name);return`<div class="${i<st.rooms.length-1?'pb':''}">${docHead()}<h1>لائحة المترشحين — ${esc(r.name)}</h1><table><tr><th>رقم الامتحان</th><th>الاسم الكامل</th><th>القسم</th><th>رقم مسار</th><th>التوقيع</th></tr>${L.map(x=>{const s=stu(x.sid);return`<tr><td>${x.num}</td><td>${esc(sName(s))}</td><td>${esc(cName(s?.cls))}</td><td>${esc(s?.code||'')}</td><td></td></tr>`}).join('')}</table><div class="sg"><span>الحارس(ة) 1</span><span>الحارس(ة) 2</span></div></div>`}).join(''):
+ `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4mm">${st.res.map(x=>{const s=stu(x.sid);return`<div style="border:1.5px solid #000;border-radius:8px;padding:8px;text-align:center"><div style="font-size:26px;font-weight:800">${x.num}</div><b>${esc(sName(s))}</b><br>${esc(cName(s?.cls))} — ${esc(x.room)}</div>`}).join('')}</div>`,'توزيع المقاعد')};
+window.expSeat=()=>exportXLSX('توزيع المقاعد',{'المقاعد':[['رقم الامتحان','الاسم','القسم','القاعة','المقعد'],...S.seat.res.map(x=>{const s=stu(x.sid);return[x.num,sName(s),cName(s?.cls),x.room,x.seat]})]});
+function survTab(b){const sv=S.surv=S.surv||{sessions:[{date:today(),from:'08:30',to:'10:30',subject:''}],rooms:4,per:2,staff:teachers().map(t=>t.id),res:null};
+ b.innerHTML=`<div class="card"><h3>1. حصص الامتحان</h3>${sv.sessions.map((s,i)=>`<div class="row" style="margin-bottom:6px"><input type="date" style="width:auto" value="${s.date}" onchange="S.surv.sessions[${i}].date=this.value;save()"><input type="time" style="width:auto" value="${s.from}" onchange="S.surv.sessions[${i}].from=this.value;save()"><input type="time" style="width:auto" value="${s.to}" onchange="S.surv.sessions[${i}].to=this.value;save()"><select style="width:auto" onchange="S.surv.sessions[${i}].subject=this.value;save()"><option value="">المادة</option>${S.subjects.map(x=>`<option ${x.name===s.subject?'selected':''}>${esc(x.name)}</option>`).join('')}</select><button class="btn sm w" onclick="S.surv.sessions.splice(${i},1);save();route()">🗑</button></div>`).join('')}
+ <button class="btn sm s" onclick="const l=S.surv.sessions[S.surv.sessions.length-1]||{date:today()};S.surv.sessions.push({...l,subject:''});save();route()">＋ حصة</button>
+ <div class="fg" style="margin-top:12px"><label class="f">عدد القاعات<input type="number" value="${sv.rooms}" onchange="S.surv.rooms=+this.value;save()"></label><label class="f">عدد الحراس في كل قاعة<input type="number" value="${sv.per}" onchange="S.surv.per=+this.value;save()"></label></div>
+ <h3>2. الأساتذة المعنيون</h3><div class="row">${teachers().map(t=>`<label class="chk ${sv.staff.includes(t.id)?'on':''}" style="padding:4px 10px"><input type="checkbox" ${sv.staff.includes(t.id)?'checked':''} onchange="S.surv.staff=this.checked?[...S.surv.staff,'${t.id}']:S.surv.staff.filter(x=>x!=='${t.id}');save()">${esc(t.name)}</label>`).join('')}</div>
+ <p class="mut">التوزيع متوازن: يُستبعد أستاذ المادة الممتحن فيها، ولا يُكلف الأستاذ مرتين في نفس الحصة.</p><button class="btn" onclick="doSurv()">⚙️ توزيع الحراسة</button></div>
+ ${sv.res?`<div class="card"><div class="row sb"><h3 style="margin:0">جدول الحراسة</h3><button class="btn s" onclick="printSurv()">🖨 طباعة</button></div><div class="scroll">${survTable()}</div><h3>عدد الحراسات</h3>${sv.staff.map(id=>`<span class="tag" style="margin:2px">${esc(stf(id)?.name||'')}: ${sv.res.flat(2).filter(x=>x===id).length}</span>`).join('')}</div>`:''}`}
+window.doSurv=()=>{const sv=S.surv,cnt={};sv.staff.forEach(id=>cnt[id]=0);sv.res=sv.sessions.map(s=>{const used=new Set();return[...Array(sv.rooms)].map(()=>[...Array(sv.per)].map(()=>{const c=sv.staff.filter(id=>!used.has(id)&&stf(id)?.subject!==s.subject).sort((a,b)=>cnt[a]-cnt[b]||Math.random()-.5)[0];if(!c)return'';used.add(c);cnt[c]++;return c}))});save();route()};
+function survTable(){const sv=S.surv;return`<table class="tbl"><tr><th>الحصة</th>${[...Array(sv.rooms)].map((_,i)=>`<th>قاعة ${i+1}</th>`).join('')}</tr>${sv.sessions.map((s,i)=>`<tr><td><b>${fmtD(s.date)}</b><br>${s.from}-${s.to}<br>${esc(s.subject)}</td>${(sv.res[i]||[]).map(r=>`<td>${r.map(id=>esc(stf(id)?.name||'—')).join('<br>')}</td>`).join('')}</tr>`).join('')}</table>`}
+window.printSurv=()=>printHTML(docHead()+`<h1>جدول توزيع الحراسة</h1>${survTable().replace('class="tbl"','')}<div class="sg"><span></span><span>المدير(ة)</span></div>`,'الحراسة',true);
+
+/* ===== النتائج ===== */
+let rsTab='analysis',rsTerm='الدورة الأولى';
+VIEWS.results=el=>{const terms=['الدورة الأولى','الدورة الثانية','المعدل السنوي'];el.innerHTML=`<div class="row sb"><div class="tabs" style="margin:0">${[['analysis','📊 التحليل'],['entry','✏️ إدخال المعدلات'],['import','📥 استيراد من مسار']].map(t=>`<button class="${rsTab===t[0]?'on':''}" onclick="rsTab='${t[0]}';route()">${t[1]}</button>`).join('')}</div><select style="width:auto" onchange="rsTerm=this.value;route()">${terms.map(t=>`<option ${t===rsTerm?'selected':''}>${t}</option>`).join('')}</select></div><br><div id="rsb"></div>`;
+ ({analysis:rsAnalysis,entry:rsEntry,import:rsImport})[rsTab]($('#rsb'))};
+const gOf=sid=>S.grades.find(g=>g.student===sid&&g.term===rsTerm);
+function setG(sid,v){let g=gOf(sid);if(v===''||isNaN(v)){S.grades=S.grades.filter(x=>x!==g);return}if(!g){g={id:uid(),student:sid,term:rsTerm};S.grades.push(g)}g.avg=+(+v).toFixed(2)}
+function rsEntry(b){if(!stC&&S.classes[0])stC=sortedClasses()[0].id;b.innerHTML=`<div class="card"><select style="width:auto" onchange="stC=this.value;route()">${sortedClasses().map(c=>`<option value="${c.id}" ${c.id===stC?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+ <div class="stu" style="margin-top:10px">${byClass(stC).map(s=>`<label class="chk" style="cursor:default"><span style="flex:1">${esc(sName(s))}</span><input type="number" step="0.01" min="0" max="20" style="width:80px;height:34px;min-height:0" value="${gOf(s.id)?.avg??''}" onchange="setG('${s.id}',this.value);save()"></label>`).join('')}</div></div>`}
+function rsImport(b){b.innerHTML=`<div class="card"><h3>📥 استيراد المعدلات</h3><p class="mut">اختر ملف Excel مصدّرا من مسار (يحتوي رقم التلميذ أو الاسم وعمود «المعدل»). سيُطابق التلاميذ برمز مسار ثم بالاسم، وتُحفظ في «${esc(rsTerm)}».</p><input type="file" accept=".xlsx,.xls,.csv" multiple id="gF"><p id="gM" class="mut"></p></div>`;
+ $('#gF').onchange=async e=>{const X=await xlsx();let n=0,miss=0;for(const f of e.target.files){const wb=X.read(await f.arrayBuffer(),{type:'array'});for(const sn of wb.SheetNames){const R=X.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,defval:''});
+   let hi=R.findIndex(r=>r.some(c=>/معدل|Moyenne/.test(c)));if(hi<0)continue;const H=R[hi].map(String);const ci=H.findIndex(h=>/رقم التلميذ|رمز|Code|CNE/.test(h)),ln=H.findIndex(h=>/النسب|Nom/.test(h)),fn=H.findIndex(h=>/^(الاسم|الإسم)/.test(h)),ai=H.findIndex(h=>/المعدل|معدل|Moyenne/.test(h));
+   for(const r of R.slice(hi+1)){const v=parseFloat(String(r[ai]).replace(',','.'));if(isNaN(v))continue;const code=ci>=0?String(r[ci]).trim():'',nm=((ln>=0?r[ln]:'')+' '+(fn>=0?r[fn]:'')).trim();
+    const s=(code&&S.students.find(x=>x.code===code))||S.students.find(x=>sName(x)===nm);if(s){setG(s.id,v);n++}else miss++}}}save();$('#gM').textContent=`تم استيراد ${n} معدل${miss?' — لم يُتعرف على '+miss:''}`}}
+function rsAnalysis(b){const G=S.grades.filter(g=>g.term===rsTerm);if(!G.length){b.innerHTML='<div class="card empty">لا معدلات لهذه الدورة — أدخلها أو استوردها من مسار.</div>';return}
+ const rows=sortedClasses().map(c=>{const v=G.filter(g=>stu(g.student)?.cls===c.id).map(g=>g.avg);return[c,v.length?v.reduce((a,b)=>a+b,0)/v.length:0,v.length,v.filter(x=>x>=10).length]}).filter(r=>r[2]);
+ const bins=[[0,5],[5,8],[8,10],[10,12],[12,14],[14,16],[16,20.01]].map(([a,c])=>[a+'-'+Math.floor(c),G.filter(g=>g.avg>=a&&g.avg<c).length]),mb=Math.max(...bins.map(x=>x[1]));
+ const top=[...G].sort((a,c)=>c.avg-a.avg).slice(0,10),low=[...G].filter(g=>g.avg<10).sort((a,c)=>a.avg-c.avg);
+ b.innerHTML=`<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr))"><div class="kpi k2"><b>${(G.reduce((a,g)=>a+g.avg,0)/G.length).toFixed(2)}</b><span>المعدل العام</span></div><div class="kpi k1"><b>${(G.filter(g=>g.avg>=10).length/G.length*100).toFixed(1)}%</b><span>نسبة الحاصلين على المعدل</span></div><div class="kpi k4"><b>${low.length}</b><span>متعثرون (أقل من 10)</span></div></div><br>
+ <div class="g2"><div class="card"><h3>معدلات الأقسام</h3>${rows.sort((a,c)=>c[1]-a[1]).map(r=>`<div class="hb"><span>${esc(r[0].name)}</span><div class="bar"><i style="width:${r[1]/20*100}%"></i></div><b>${r[1].toFixed(2)}</b></div>`).join('')}</div>
+ <div class="card"><h3>توزيع المعدلات</h3>${bins.map(([k,n])=>`<div class="hb"><span>${k}</span><div class="bar"><i style="width:${n/mb*100}%;background:${k.startsWith('1')&&+k.split('-')[0]>=10?'var(--g2)':'var(--org)'}"></i></div><b>${n}</b></div>`).join('')}</div>
+ <div class="card"><h3>🏆 المتفوقون</h3>${top.map((g,i)=>`<div class="sess"><b class="t">${i+1}</b>${esc(sName(stu(g.student)))}<span class="tag">${esc(cName(stu(g.student)?.cls))}</span><b style="margin-inline-start:auto">${g.avg}</b></div>`).join('')}</div>
+ <div class="card"><h3>🧭 المتعثرون (للدعم والمواكبة)</h3>${low.slice(0,30).map(g=>`<div class="sess">${esc(sName(stu(g.student)))}<span class="tag">${esc(cName(stu(g.student)?.cls))}</span><b style="margin-inline-start:auto;color:var(--red)">${g.avg}</b><button class="btn sm w" onclick="S.psych.push({id:uid(),ts:Date.now(),date:today(),student:'${g.student}',type:'خطة مواكبة فردية',status:'مفتوحة',notes:'تعثر دراسي — المعدل ${g.avg}'});save();toast('أضيف إلى المواكبة')">مواكبة</button></div>`).join('')}</div></div>`}
+
+/* ===== الإحصائيات ===== */
+VIEWS.stats=el=>{const A=S.absences.filter(a=>a.kind!=='late');const byC=sortedClasses().map(c=>{const n=byClass(c.id).length;return[c.name,n?A.filter(a=>a.cls===c.id).length/n:0]}),mC=Math.max(.1,...byC.map(x=>x[1]));
+ const byM={};A.forEach(a=>{const m=a.date.slice(0,7);byM[m]=(byM[m]||0)+1});const M=Object.entries(byM).sort(),mM=Math.max(1,...M.map(x=>x[1]));
+ const byR={};S.exclusions.forEach(e=>byR[e.reason]=(byR[e.reason]||0)+1);const R=Object.entries(byR).sort((a,b)=>b[1]-a[1]),mR=Math.max(1,...R.map(x=>x[1]));
+ const top=S.students.map(s=>[s,absHours(s.id)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,10);const byS={};S.staffAbs.forEach(a=>byS[a.staff]=(byS[a.staff]||0)+1);
+ const lv=levels().map(l=>{const L=S.students.filter(s=>cls(s.cls)?.level===l);return[l,L.length,L.filter(s=>s.gender==='أنثى').length]});
+ el.innerHTML=`<div class="g2"><div class="card"><h3>ساعات الغياب لكل تلميذ حسب القسم</h3>${byC.map(([k,v])=>`<div class="hb"><span>${esc(k)}</span><div class="bar"><i style="width:${v/mC*100}%;background:var(--org)"></i></div><b>${v.toFixed(1)}</b></div>`).join('')||'<p class="mut">لا بيانات</p>'}</div>
+ <div class="card"><h3>تطور الغياب الشهري</h3>${M.map(([k,v])=>`<div class="hb"><span>${k}</span><div class="bar"><i style="width:${v/mM*100}%"></i></div><b>${v}</b></div>`).join('')||'<p class="mut">لا بيانات</p>'}</div>
+ <div class="card"><h3>أسباب الإخراج من القسم</h3>${R.map(([k,v])=>`<div class="hb"><span>${esc(k)}</span><div class="bar"><i style="width:${v/mR*100}%;background:var(--red)"></i></div><b>${v}</b></div>`).join('')||'<p class="mut">لا بيانات</p>'}</div>
+ <div class="card"><h3>الأكثر غيابا</h3>${top.map(([s,h])=>`<div class="sess">${esc(sName(s))}<span class="tag">${esc(cName(s.cls))}</span><b style="margin-inline-start:auto">${h} س</b></div>`).join('')||'<p class="mut">لا بيانات</p>'}</div>
+ <div class="card"><h3>البنية التربوية</h3><table class="tbl"><tr><th>المستوى</th><th>الأقسام</th><th>التلاميذ</th><th>الإناث</th></tr>${lv.map(([l,n,g])=>`<tr><td>${esc(l)}</td><td>${S.classes.filter(c=>c.level===l).length}</td><td>${n}</td><td>${g}</td></tr>`).join('')}</table></div>
+ <div class="card"><h3>غياب الموظفين (عدد السجلات)</h3>${Object.entries(byS).map(([k,v])=>`<div class="sess">${esc(stf(k)?.name||'—')}<b style="margin-inline-start:auto">${v}</b></div>`).join('')||'<p class="mut">لا بيانات</p>'}</div></div>`};
+
+/* ===== الإعدادات ===== */
+VIEWS.settings=el=>{const s=S.settings,y=s.sync;el.innerHTML=`<div class="card"><h3>🏫 معطيات المؤسسة (تظهر في رأس الوثائق)</h3><div class="fg">${[['school','اسم المؤسسة'],['cycle','السلك'],['academy','جهة الأكاديمية (مثال: الدار البيضاء سطات)'],['province','المديرية الإقليمية'],['director','اسم المدير(ة)'],['year','السنة الدراسية'],['adminPhone','رقم واتساب الإدارة (تصله تنبيهات الأساتذة)']].map(([k,l])=>`<label class="f">${l}<input value="${esc(s[k]||'')}" ${k==='adminPhone'?'dir="ltr" inputmode="tel"':''} onchange="S.settings['${k}']=this.value.trim();save()"></label>`).join('')}
+ <label class="f">شعار المؤسسة (يظهر وسط رأس الوثائق)<input type="file" accept="image/*" onchange="setLogo(this)"></label></div>${s.logo?`<img src="${s.logo}" style="max-height:60px"> <button class="btn sm w" onclick="S.settings.logo='';save();route()">إزالة</button>`:''}</div>
+ <div class="card"><h3>🔐 الحماية</h3><div class="row"><input type="password" id="np" inputmode="numeric" placeholder="الرمز السري الجديد للإدارة" style="max-width:260px"><button class="btn" onclick="if($('#np').value.length>=4){S.settings.adminPin=$('#np').value;save();toast('تم تغيير الرمز')}else toast('4 أرقام على الأقل')">تغيير</button></div><p class="mut">رموز دخول الأساتذة تُحدد في صفحة «الموظفون والأساتذة».</p></div>
+ <div class="card"><h3>☁️ المزامنة السحابية (اختيارية)</h3><p class="mut">لتصل تنبيهات الأساتذة (الغياب، الإخراج، الإشعارات) إلى التطبيق مباشرة وتتزامن البيانات بين الحاسوب والهواتف، أنشئ قاعدة بيانات مجانية <b>Firebase Realtime Database</b> (console.firebase.google.com) وانسخ رابطها هنا. هذا الجهاز هو الجهاز الرئيسي للإدارة.</p>
+ <div class="fg"><label class="f">رابط قاعدة البيانات<input id="su" dir="ltr" value="${esc(y.url)}" placeholder="https://xxxx-default-rtdb.firebaseio.com"></label><label class="f">مفتاح المؤسسة (سري)<input id="sk" dir="ltr" value="${esc(y.key||'')}"></label><label class="f">رمز المصادقة (اختياري)<input id="sa" dir="ltr" value="${esc(y.auth||'')}"></label></div>
+ <div class="row"><button class="btn" onclick="saveSync(true)">تفعيل والاختبار</button>${y.on?'<button class="btn w" onclick="saveSync(false)">إيقاف</button>':''}<span class="tag ${y.on?'':'gr'}">${y.on?'🟢 مفعلة':'⚪ غير مفعلة'}</span>${Sync.last?`<span class="mut">آخر مزامنة: ${esc(Sync.last)}</span>`:''}</div>
+ ${y.on?`<h3 style="margin-top:14px">🔗 رمز ربط هواتف الأساتذة</h3><p class="mut">يُدخله الأستاذ(ة) في تطبيقه(ا): «ربط الجهاز بالمؤسسة».</p><div class="row"><input readonly dir="ltr" value="${esc(Sync.code())}" style="flex:1" onclick="this.select()"><button class="btn s" onclick="navigator.clipboard.writeText(Sync.code()).then(()=>toast('تم النسخ'))">نسخ</button><button class="btn s" onclick="showQR()">QR</button></div><div id="qrB"></div>`:''}</div>
+ <div class="card"><h3>💾 البيانات</h3><p class="mut">تُحفظ البيانات على هذا الجهاز. احفظ نسخة احتياطية بانتظام.</p><div class="row"><button class="btn" onclick="download('المعين-نسخة-'+today()+'.json',JSON.stringify(S))">⬇ نسخة احتياطية</button><label class="btn s">⬆ استرجاع نسخة<input type="file" accept=".json" hidden onchange="restoreFile(this.files[0])"></label><button class="btn s" onclick="download('المعين-ملف-الأساتذة.json',JSON.stringify(teacherPack()))">📤 ملف لأجهزة الأساتذة</button><button class="btn r" onclick="ask('مسح جميع البيانات نهائيا؟',()=>{S=blank();save();logout()},'مسح الكل')">مسح الكل</button></div></div>
+ <div class="card"><h3>ℹ️ حول التطبيق</h3><p class="mut">المعين في التدبير الإداري — منظومة رقمية لتدبير الحياة المدرسية: التلاميذ والأقسام، جداول الحصص، الغياب والانضباط، المواكبة، التواصل مع الأسر، النتائج والامتحانات، الوثائق. يعمل على الهاتف والحاسوب، ويمكن تثبيته كتطبيق من قائمة المتصفح «إضافة إلى الشاشة الرئيسية».</p></div>`};
+window.setLogo=inp=>{const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,160/im.height);c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);S.settings.logo=c.toDataURL('image/png');save();route()};im.src=r.result};r.readAsDataURL(f)};
+window.restoreFile=f=>{if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);if(!o.settings)throw 0;const keep=S.settings.sync;S=migrate(o);if(SES?.role==='admin')S.settings.sync=keep;save();toast('تم الاسترجاع');route()}catch(e){toast('ملف غير صالح')}})};
+function teacherPack(){const o=JSON.parse(JSON.stringify(S));o.psych=[];o.visits=[];o.settings.adminPin=String(Math.random()).slice(2,10);o.settings.sync={url:'',key:'',on:false,primary:false};return o}
+window.showQR=async()=>{try{await loadScript(QR_SRC);$('#qrB').innerHTML='';new QRCode($('#qrB'),{text:Sync.code(),width:200,height:200})}catch(e){toast('تعذر تحميل مولد QR')}};
+window.saveSync=on=>{const y=S.settings.sync;if(on){y.url=$('#su').value.trim().replace(/\/+$/,'');y.key=$('#sk').value.trim()||uid()+uid();y.auth=$('#sa').value.trim();if(!/^https:\/\//.test(y.url))return toast('أدخل رابطا يبدأ بـ https://');}
+ y.on=on;y.primary=true;save();if(on)Sync.push(true).then(ok=>{toast(ok?'✅ المزامنة تعمل':'تعذر الاتصال — تحقق من الرابط وقواعد الأمان');Sync.start();route()});else{Sync.stop();route()}};
+
+/* ===== المزامنة (Firebase Realtime Database عبر REST) ===== */
+const Sync={t1:null,t2:null,last:'',busy:false,
+ on(){const y=S.settings.sync;return!!(y&&y.on&&y.url&&y.key)},
+ base(){const y=S.settings.sync;return y.url+'/'+encodeURIComponent(y.key)},q(){const a=S.settings.sync.auth;return a?'?auth='+encodeURIComponent(a):''},
+ code(){const y=S.settings.sync;return btoa(unescape(encodeURIComponent(JSON.stringify({u:y.url,k:y.key,a:y.auth||''}))))},
+ admin(){return SES?.role==='admin'&&S.settings.sync.primary!==false},
+ start(){this.stop();if(!this.on()||!SES)return;$('#syncDot')&&($('#syncDot').hidden=false);
+  if(this.admin()){this.pollEvents();this.t1=setInterval(()=>this.pollEvents(),20000)}else{this.pull();this.t1=setInterval(()=>this.pull(),45000);this.flush()}},
+ stop(){clearInterval(this.t1);clearTimeout(this.t2)},
+ queuePush(){if(!this.on()||!this.admin())return;clearTimeout(this.t2);this.t2=setTimeout(()=>this.push(),3000)},
+ async push(force){try{const o=teacherPack();delete o.settings.sync;const r=await fetch(this.base()+'/state.json'+this.q(),{method:'PUT',body:JSON.stringify({ts:Date.now(),data:JSON.stringify(o)})});
+  if(!r.ok)throw 0;this.last=new Date().toLocaleTimeString('ar-MA');return true}catch(e){return false}},
+ async pull(manual){try{const r=await fetch(this.base()+'/state.json'+this.q());if(!r.ok)throw 0;const j=await r.json();if(!j||!j.data){if(manual)toast('لا بيانات منشورة بعد من الإدارة');return false}
+  if(j.ts===this._ts&&!manual)return true;this._ts=j.ts;const keep=S.settings.sync,o=migrate(JSON.parse(j.data));o.settings.sync=keep;S=o;DB.set('state',S);this.last=new Date().toLocaleTimeString('ar-MA');
+  if(SES&&!$('#modal').classList.contains('on')&&!/t-abs/.test(location.hash))route();if(manual)toast('تم التحديث');return true}catch(e){if(manual)toast('تعذر الاتصال');return false}},
+ async event(kind,data,alert){const ev={id:uid(),kind,data,alert:alert||null,from:SES?.tid||'',ts:Date.now()};
+  if(SES?.role==='admin'){if(alert)pushAlert(alert);save();return}
+  if(!this.on())return;const ob=(await DB.get('outbox'))||[];ob.push(ev);await DB.set('outbox',ob);this.flush()},
+ async flush(){const ob=(await DB.get('outbox'))||[];if(!ob.length||!this.on())return;const left=[];for(const ev of ob){try{const r=await fetch(this.base()+'/events.json'+this.q(),{method:'POST',body:JSON.stringify(ev)});if(!r.ok)throw 0}catch(e){left.push(ev)}}
+  await DB.set('outbox',left);if(!left.length)toast('✅ وصل الإشعار إلى الإدارة')},
+ async pollEvents(manual){if(this.busy)return;this.busy=true;try{const r=await fetch(this.base()+'/events.json'+this.q());if(!r.ok)throw 0;const j=await r.json()||{};let n=0;
+  for(const[k,ev]of Object.entries(j)){if(!S.done[ev.id]){this.apply(ev);S.done[ev.id]=1;n++}await fetch(this.base()+'/events/'+k+'.json'+this.q(),{method:'DELETE'})}
+  this.last=new Date().toLocaleTimeString('ar-MA');if(n){save();beep();notify(n);if(!$('#modal').classList.contains('on'))route()}else if(manual)toast('لا جديد')}catch(e){if(manual)toast('تعذر الاتصال')}this.busy=false},
+ apply(ev){const d=ev.data||{};if(ev.kind==='abs'){S.absences=S.absences.filter(a=>!(a.date===d.date&&a.cls===d.cls&&a.pIdx===d.pIdx));S.absences.push(...(d.recs||[]))}
+  else{const c={excl:'exclusions',staffAbs:'staffAbs',textbook:'textbook'}[ev.kind];if(c&&d.rec&&!S[c].find(x=>x.id===d.rec.id))S[c].push(d.rec)}if(ev.alert)pushAlert(ev.alert)}};
+function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.15;o.start();o.stop(a.currentTime+.25)}catch(e){}}
+function notify(n){try{if(window.Notification&&Notification.permission==='granted')new Notification('المعين',{body:n+' تنبيه جديد من الأساتذة'});else if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}toast('🔔 '+n+' تنبيه جديد')}
+function linkDevice(){modal(`<h2>🔗 ربط الجهاز بالمؤسسة</h2><label class="f">رمز الربط (تمنحه الإدارة)<textarea id="lc" dir="ltr" style="min-height:70px"></textarea></label><button class="btn" id="lcB">ربط</button><hr style="margin:16px 0;border:0;border-top:1px solid var(--line)"><p class="mut">أو استورد «ملف أجهزة الأساتذة» الذي صدّرته الإدارة:</p><input type="file" accept=".json" id="lf">`);
+ $('#lcB').onclick=async()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('#lc').value.trim()))));S.settings.sync={url:o.u,key:o.k,auth:o.a,on:true,primary:false};const ok=await Sync.pull(true);if(ok){S.settings.setupDone=true;S.settings.sync={url:o.u,key:o.k,auth:o.a,on:true,primary:false};save();closeModal();loginView();lgRole('teacher')}}catch(e){toast('رمز غير صالح')}};
+ $('#lf').onchange=e=>e.target.files[0]?.text().then(t=>{try{const o=migrate(JSON.parse(t));o.settings.setupDone=true;S=o;save();closeModal();loginView();lgRole('teacher')}catch(x){toast('ملف غير صالح')}})}
+
+/* ===== بيانات نموذجية ===== */
+function loadDemo(){S=blank();const st=S.settings;Object.assign(st,{school:'الثانوية الإعدادية النموذجية (بيانات تجريبية)',academy:'الدار البيضاء سطات',province:'سطات',director:'',setupDone:true});
+ const LN=['العلوي','بنعلي','الإدريسي','المرابط','الفاسي','بوزيد','الحسني','العمراني','الشرقاوي','بنسعيد','التازي','الوزاني','الكتاني','الرحماني','بلقاسم','الزياني','السوسي','المنصوري','الصديقي','الحمداوي'],MN=['محمد','يوسف','أيوب','حمزة','آدم','إلياس','عمر','زكرياء','أنس','مهدي'],FN=['فاطمة الزهراء','مريم','سلمى','هبة','آية','خديجة','نسرين','إيمان','سارة','جنات'];
+ const lv=[['الأولى إعدادي','1AC'],['الثانية إعدادي','2AC'],['الثالثة إعدادي','3AC']];let k=0;
+ lv.forEach(([l,p])=>{for(let i=1;i<=3;i++){const c={id:uid(),name:p+'-'+i,level:l};S.classes.push(c);for(let n=1;n<=28;n++){const g=n%2?'ذكر':'أنثى';k++;S.students.push({id:uid(),cls:c.id,num:n,code:'J1'+String(30000000+k*7919).slice(0,8),lname:LN[(k*7)%LN.length],fname:(g==='ذكر'?MN:FN)[(k*3)%10],gender:g,birth:(2013-lv.findIndex(x=>x[0]===l))+'-'+pad(1+k%12)+'-'+pad(1+k%27),phone:'06'+String(10000000+k*104729).slice(-8)})}}});
+ st.cycle='الثانوي الإعدادي';defSubjects();fillCur();S.rooms.push({id:uid(),name:'المختبر 1',type:'lab'},{id:uid(),name:'المختبر 2',type:'lab'},{id:uid(),name:'قاعة الإعلاميات',type:'info'},{id:uid(),name:'الملعب',type:'eps'},{id:uid(),name:'قاعة التكنولوجيا',type:'tech'},{id:uid(),name:'قاعة الفنون',type:'art'});
+ const TN=['أحمد الطاهري','نادية بنموسى','سعيد العلمي','لطيفة الكرامي','رشيد أوبلا','حنان الشاوي','عبد الإله زروق','سميرة الفيلالي','خالد بوعزة','نزهة الإدريسي','مصطفى الغازي','إكرام السباعي','هشام الودغيري','بشرى العسري','يونس الحداد','وفاء المكناسي','عادل البقالي','كريمة الصنهاجي','جواد القرشي','ليلى الحريزي','إدريس بنكيران','أمينة العثماني'];let ti=0;
+ S.subjects.forEach(s=>{const h=S.classes.reduce((n,c)=>n+patHours(S.curriculum[c.level][s.id]).reduce((a,b)=>a+b,0),0);const n=Math.max(1,Math.ceil(h/24));for(let i=0;i<n;i++)S.staff.push({id:uid(),name:TN[ti++%TN.length]+(ti>TN.length?' '+ti:''),role:'أستاذ(ة)',subject:s.name,maxWeek:24,pin:'0000',phone:'0661'+String(100000+ti*7717).slice(-6)})});
+ S.staff.push({id:uid(),name:'الحارس العام (نموذج)',role:'حارس(ة) عام(ة)',pin:'0000'});S.assign={};const ld={};
+ S.subjects.forEach(s=>{const cand=S.staff.filter(t=>t.subject===s.name);S.classes.forEach(c=>{const p=S.curriculum[c.level][s.id];if(!p)return;const h=patHours(p).reduce((a,b)=>a+b,0);const t=cand.sort((a,b)=>(ld[a.id]||0)-(ld[b.id]||0))[0];(S.assign[c.id]=S.assign[c.id]||{})[s.id]=t.id;ld[t.id]=(ld[t.id]||0)+h})});
+ const t=today();S.students.slice(0,9).forEach((s,i)=>S.absences.push({id:uid(),ts:Date.now(),date:t,cls:s.cls,student:s.id,pIdx:i%3,period:perLbl(i%3),hours:1,kind:'abs',just:''}));
+ const s0=S.students[5];S.exclusions.push({id:uid(),ts:Date.now(),date:t,time:'09:20',cls:s0.cls,student:s0.id,teacher:S.staff[0].id,subject:S.staff[0].subject,reason:'استعمال الهاتف',action:'استدعاء ولي الأمر',details:'',status:'قيد المعالجة'});
+ pushAlert({type:'excl',text:`${S.staff[0].name} أخرج(ت) التلميذ(ة) ${sName(s0)} (${cName(s0.cls)}) — السبب: استعمال الهاتف`,ref:S.exclusions[0].id});
+ S.agenda.push({id:uid(),date:t,time:'15:00',title:'اجتماع المجلس التربوي',type:'مجلس'});save();startSession({role:'admin'});toast('بيانات تجريبية — جرّب «جداول الحصص ← التوليد»',5000)}
+
+/* ===== الإقلاع ===== */
+(async()=>{await DB.open();const o=await DB.get('state');if(o&&o.settings)S=migrate(o);let s=null;try{s=JSON.parse(localStorage.getItem('muin-ses'))}catch(e){}
+ if(s&&(s.role==='admin'||stf(s.tid)))startSession(s);else loginView()})();
+</script>
+</body></html>
